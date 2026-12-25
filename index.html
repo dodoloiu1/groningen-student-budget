@@ -601,6 +601,7 @@ button, input, select { font: inherit; color: inherit; }
   line-height: 1.1;
   letter-spacing: -0.02em;
   color: var(--ink);
+  white-space: nowrap;
 }
 
 .stat-val.pos { color: var(--pos); }
@@ -1575,7 +1576,7 @@ select:hover { border-color: var(--line-strong); }
   font-size: 14px;
   color: var(--ink-2);
 }
-.cmp-banner strong { font-family: var(--font-mono); font-weight: 500; color: var(--ink); }
+.cmp-banner strong { font-family: var(--font-mono); font-weight: 500; color: var(--ink); white-space: nowrap; }
 
 .basket-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
 
@@ -1589,7 +1590,7 @@ select:hover { border-color: var(--line-strong); }
 .qty-info { flex: 1; min-width: 0; }
 .qty-info span { display: block; font-size: 14px; color: var(--ink-3); }
 .qty-row.on .qty-info span { color: var(--ink); font-weight: 500; }
-.qty-info small { display: block; font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+.qty-info small { display: block; font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); margin-top: 2px; white-space: nowrap; }
 
 .stepper {
   display: inline-flex;
@@ -2881,8 +2882,8 @@ html, body { overflow-x: hidden; }
 
 <script>
 const $ = id => document.getElementById(id);
-const eur = n => Math.round(n).toLocaleString('ro-RO') + ' €';
-const e2 = n => n.toFixed(2).replace('.', ',') + ' €';
+const eur = n => Math.round(n).toLocaleString('ro-RO') + '\u00a0€';
+const e2 = n => n.toFixed(2).replace('.', ',') + '\u00a0€';
 const STORE_KEY = 'grn_light_v4';
 
 const CSE_COORD = [53.2405, 6.5363]; // RUG Faculty of Science & Engineering / CSE (Bernoulliborg, Nijenborgh 9)
