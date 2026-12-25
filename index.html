@@ -1,0 +1,4412 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cât costă viața în Groningen · 2027–28</title>
+<meta name="description" content="Calculator realist de buget și opțiuni de cazare pentru studenți în Groningen (2027–28): SSH, Lefier, ROOM.nl, Sugar Homes, Holland2Stay, Xior, The Social Hub, The Fizz, Kamernet, mâncare Lidl vs. AH, telefon, internet, IKEA și job part-time.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+(() => {
+  try {
+    const t = localStorage.getItem('grn_theme_cal');
+    if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+  } catch {}
+})();
+</script>
+<style>
+:root {
+  color-scheme: light;
+  /* Palette adapted from VoltAgent/awesome-design-md -> cal/DESIGN.md */
+  --bg: #f8f9fa;
+  --bg-sidebar: #ffffff;
+  --surface: #ffffff;
+  --raised: #f5f5f5;
+  --line: #e5e7eb;
+  --line-soft: #f0f1f3;
+  --line-strong: #d1d5db;
+
+  --ink: #111111;
+  --ink-2: #374151;
+  --ink-3: #6b7280;
+  --on-ink: #ffffff;
+
+  /* One restrained accent + quiet neutral ramp */
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --pos: #047857;
+  --pos-soft: #ecfdf5;
+  --est: #92400e;
+  --est-soft: #fef3c7;
+  --neg: #b91c1c;
+  --neg-soft: #fef2f2;
+
+  /* Monochrome bar ramp (with accent only on Rent) */
+  --bar-1: #111111;
+  --bar-2: #4b5563;
+  --bar-3: #9ca3af;
+  --bar-4: #d1d5db;
+  --bar-5: #e5e7eb;
+
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --r-card: 12px;
+  --r-ctrl: 8px;
+  --r-sm: 6px;
+  --shadow-sm: 0 1px 2px rgba(17, 17, 17, 0.04);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #101010;
+    --bg-sidebar: #141414;
+    --surface: #181818;
+    --raised: #222222;
+    --line: #2c2c2c;
+    --line-soft: #222222;
+    --line-strong: #3f3f46;
+
+    --ink: #f4f4f5;
+    --ink-2: #d4d4d8;
+    --ink-3: #a1a1aa;
+    --on-ink: #101010;
+
+    --accent: #60a5fa;
+    --accent-soft: rgba(96, 165, 250, 0.14);
+    --pos: #34d399;
+    --pos-soft: rgba(52, 211, 153, 0.14);
+    --est: #fbbf24;
+    --est-soft: rgba(251, 191, 36, 0.14);
+    --neg: #f87171;
+    --neg-soft: rgba(248, 113, 113, 0.14);
+
+    --bar-1: #e4e4e7;
+    --bar-2: #a1a1aa;
+    --bar-3: #71717a;
+    --bar-4: #52525b;
+    --bar-5: #3f3f46;
+    --shadow-sm: none;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101010;
+  --bg-sidebar: #141414;
+  --surface: #181818;
+  --raised: #222222;
+  --line: #2c2c2c;
+  --line-soft: #222222;
+  --line-strong: #3f3f46;
+
+  --ink: #f4f4f5;
+  --ink-2: #d4d4d8;
+  --ink-3: #a1a1aa;
+  --on-ink: #101010;
+
+  --accent: #60a5fa;
+  --accent-soft: rgba(96, 165, 250, 0.14);
+  --pos: #34d399;
+  --pos-soft: rgba(52, 211, 153, 0.14);
+  --est: #fbbf24;
+  --est-soft: rgba(251, 191, 36, 0.14);
+  --neg: #f87171;
+  --neg-soft: rgba(248, 113, 113, 0.14);
+
+  --bar-1: #e4e4e7;
+  --bar-2: #a1a1aa;
+  --bar-3: #71717a;
+  --bar-4: #52525b;
+  --bar-5: #3f3f46;
+  --shadow-sm: none;
+}
+
+:root[data-theme="dark"] .btn-primary,
+:root[data-theme="dark"] .pill-btn.active,
+:root[data-theme="dark"] .mobile-nav a[aria-current="page"],
+:root[data-theme="dark"] .toast,
+:root[data-theme="dark"] .brand-mark {
+  background: #f4f4f5;
+  color: #101010;
+  border-color: #f4f4f5;
+}
+:root[data-theme="dark"] .btn-primary:hover {
+  background: #e4e4e7;
+  color: #101010;
+  border-color: #e4e4e7;
+}
+:root[data-theme="dark"] .ctrl-label input[type="checkbox"] {
+  accent-color: #f4f4f5;
+}
+:root[data-theme="dark"] input[type="range"]::-webkit-slider-thumb {
+  background: #181818;
+  border-color: #f4f4f5;
+}
+:root[data-theme="dark"] input[type="range"]::-moz-range-thumb {
+  background: #181818;
+  border-color: #f4f4f5;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 140ms var(--ease);
+}
+a:hover { border-bottom-color: currentColor; }
+
+button, input, select { font: inherit; color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* App Shell */
+.app {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  min-height: 100vh;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+/* Sidebar */
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 16px;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--line);
+  gap: 20px;
+  overflow-y: auto;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 8px 16px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-ctrl);
+  background: var(--ink);
+  color: var(--on-ink);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.brand-text strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.brand-text span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+  margin-top: 2px;
+}
+
+.nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-3);
+  padding: 0 8px 6px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: var(--r-ctrl);
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 140ms var(--ease), color 140ms var(--ease);
+}
+
+.nav-item svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--ink-3);
+  transition: color 140ms var(--ease);
+}
+
+.nav-item:hover {
+  background: var(--raised);
+  color: var(--ink);
+  border-bottom-color: transparent;
+}
+
+.nav-item[aria-current="page"] {
+  background: var(--raised);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.nav-item[aria-current="page"] svg {
+  color: var(--ink);
+}
+
+.nav-meta {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+  font-weight: 400;
+}
+
+/* Sidebar Summary */
+.side-summary {
+  margin-top: auto;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.side-kpi-label {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.side-kpi-val {
+  font-family: var(--font-mono);
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--ink);
+  display: block;
+  margin-top: 4px;
+}
+
+.side-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.side-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+}
+
+.side-row b {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.side-row.is-pos b { color: var(--pos); }
+.side-row.is-neg b { color: var(--neg); }
+
+.side-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.side-credit {
+  font-size: 11px;
+  color: var(--ink-3);
+  line-height: 1.45;
+  padding: 0 4px;
+}
+
+.side-credit a { color: var(--ink-2); border-bottom-color: var(--line-strong); }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--r-ctrl);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  transition: background-color 140ms var(--ease), border-color 140ms var(--ease), transform 120ms var(--ease);
+}
+
+.btn:hover { background: var(--raised); border-color: var(--line-strong); }
+.btn:active { transform: scale(0.98); }
+
+.btn-primary {
+  background: var(--ink);
+  color: var(--on-ink);
+  border-color: var(--ink);
+}
+.btn-primary:hover {
+  background: var(--ink-2);
+  border-color: var(--ink-2);
+  color: var(--on-ink);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink-3);
+}
+.btn-ghost:hover {
+  background: var(--raised);
+  color: var(--ink);
+  border-color: transparent;
+}
+
+.btn-sm {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 12px;
+  border-radius: var(--r-ctrl);
+}
+
+.btn-block { width: 100%; }
+
+/* Mobile Bar */
+.mobile-bar {
+  display: none;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  padding: 12px 16px 0;
+}
+
+.mobile-bar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+}
+
+.mobile-total {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.mobile-nav {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 8px;
+}
+.mobile-nav::-webkit-scrollbar { display: none; }
+
+.mobile-nav a {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--r-ctrl);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.mobile-nav a[aria-current="page"] {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+/* Main Content */
+.main {
+  padding: 32px;
+  min-width: 0;
+}
+
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.page-head h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.page-head p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--ink-3);
+  max-width: 64ch;
+}
+
+.head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.view { animation: fadeUp 260ms var(--ease); }
+.view[hidden] { display: none; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Cards */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.card-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.card-sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+/* Active Housing Banner */
+.active-house {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.active-house strong { color: var(--ink); font-weight: 600; }
+.ah-meta { font-family: var(--font-mono); font-size: 12px; color: var(--ink); }
+
+/* Stat Grid */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: var(--shadow-sm);
+}
+
+.stat-label {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.stat-val {
+  font-family: var(--font-mono);
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.stat-val.pos { color: var(--pos); }
+.stat-val.neg { color: var(--neg); }
+
+.stat-meta {
+  font-size: 12px;
+  color: var(--ink-3);
+  line-height: 1.35;
+}
+
+/* Grids */
+.split-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.split-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.split-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(300px, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+/* Chart */
+.chart-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chart-plot {
+  position: relative;
+  height: 240px;
+  padding-top: 24px;
+  padding-bottom: 2px;
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.chart-grid {
+  position: absolute;
+  inset: 24px 0 2px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.chart-grid-line {
+  position: relative;
+  border-top: 1px dashed var(--line);
+}
+
+.chart-grid-line span {
+  position: absolute;
+  right: 0;
+  top: -16px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.bar-col {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.bar-val {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.bar-track {
+  width: 100%;
+  max-width: 68px;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+}
+
+.bar-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 6px 6px 0 0;
+  transform-origin: bottom;
+  transform: scaleY(0.1);
+  transition: transform 340ms var(--ease);
+}
+
+.bar-col[data-key="rent"] .bar-fill { background: var(--accent); }
+.bar-col[data-key="food"] .bar-fill { background: var(--bar-1); }
+.bar-col[data-key="tuition"] .bar-fill { background: var(--bar-2); }
+.bar-col[data-key="fun"] .bar-fill { background: var(--bar-3); }
+.bar-col[data-key="other"] .bar-fill { background: var(--bar-4); }
+
+.bar-labels {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+  text-align: center;
+}
+
+.bar-labels span {
+  font-size: 13px;
+  color: var(--ink-2);
+  display: block;
+}
+
+.bar-labels small {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+  margin-top: 2px;
+}
+
+.share-strip {
+  display: flex;
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  gap: 2px;
+  margin-top: 4px;
+  background: var(--raised);
+}
+
+.share-seg { height: 100%; }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* Rent Slider */
+.rent-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.rent-figure {
+  font-family: var(--font-mono);
+  font-size: 26px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 4px;
+  background: var(--line);
+  outline: none;
+  margin: 12px 0;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid var(--ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid var(--ink);
+}
+
+.range-ends {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.rent-hint {
+  margin: 12px 0 16px;
+  padding: 12px;
+  border-radius: var(--r-ctrl);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--ink-2);
+  line-height: 1.45;
+}
+
+.rent-hint strong { color: var(--ink); font-weight: 600; }
+
+.preset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.preset-btn {
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: var(--r-ctrl);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  cursor: pointer;
+  transition: border-color 140ms var(--ease), background-color 140ms var(--ease);
+}
+
+.preset-btn:hover { background: var(--raised); border-color: var(--line-strong); }
+.preset-btn.active { background: var(--accent-soft); border-color: var(--accent); }
+
+.preset-btn span { display: block; font-size: 13px; font-weight: 500; color: var(--ink); }
+.preset-btn small { display: block; font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+.preset-btn.active small { color: var(--accent); }
+
+/* Housing Tab (Clean, Quiet Cards) */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.pill-btn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--r-ctrl);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 140ms var(--ease);
+}
+.pill-btn:hover { background: var(--raised); color: var(--ink); }
+.pill-btn.active { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+
+.housing-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.house-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 140ms var(--ease);
+}
+
+.house-media {
+  position: relative;
+  margin: -20px -20px 4px -20px;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r-card) var(--r-card) 0 0;
+  overflow: hidden;
+  background: var(--raised);
+  border-bottom: 1px solid var(--line-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.house-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.house-media-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+  padding: 16px;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.house-media-fallback strong {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.athome-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.athome-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: var(--r-ctrl);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  transition: border-color 140ms var(--ease), background-color 140ms var(--ease);
+}
+.athome-link:hover {
+  border-color: var(--accent);
+  background: var(--raised);
+  border-bottom-color: var(--accent);
+}
+.athome-link small {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-3);
+}
+
+@media (max-width: 900px) {
+  .athome-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .athome-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.house-card:hover { border-color: var(--line-strong); }
+
+.house-card.is-selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.house-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.house-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+.house-provider {
+  font-size: 12px;
+  color: var(--ink-3);
+  margin-top: 2px;
+  display: block;
+}
+
+.house-price-box { text-align: right; flex-shrink: 0; }
+.house-price-box b { display: block; font-family: var(--font-mono); font-size: 18px; font-weight: 500; color: var(--ink); }
+.house-price-box small { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
+
+.house-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.tag {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 8px;
+  border-radius: var(--r-sm);
+  background: var(--raised);
+  color: var(--ink-2);
+}
+
+.tag.ok { background: var(--pos-soft); color: var(--pos); }
+.tag.est { background: var(--est-soft); color: var(--est); }
+.tag.info { background: var(--accent-soft); color: var(--accent); }
+
+.price-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: var(--r-sm);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.price-badge.real { background: var(--pos-soft); color: var(--pos); }
+.price-badge.est { background: var(--est-soft); color: var(--est); }
+
+.section-split-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--r-ctrl);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  margin-top: 6px;
+}
+.section-split-head:first-child { margin-top: 0; }
+.section-split-head.is-real { border-left: 3px solid var(--pos); }
+.section-split-head.is-est { border-left: 3px solid var(--est); }
+.section-split-head h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-split-head span.ssh-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.price-source {
+  font-size: 11px;
+  color: var(--ink-3);
+  line-height: 1.35;
+}
+
+.bd-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: var(--ink-3);
+  align-items: center;
+}
+
+.bd-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.house-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+
+.house-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+  padding: 12px;
+  border-radius: var(--r-ctrl);
+  background: var(--bg);
+  border: 1px solid var(--line-soft);
+  font-size: 12px;
+}
+
+.house-meta span { color: var(--ink-3); display: block; font-size: 11px; }
+.house-meta b { font-size: 12px; color: var(--ink); font-weight: 500; }
+
+.house-actions {
+  margin-top: auto;
+  display: flex;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+/* Booking-style Interactive Map */
+.map-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Booking.com-style Split Layout */
+.booking-layout {
+  display: grid;
+  grid-template-columns: minmax(340px, 42%) minmax(0, 58%);
+  gap: 16px;
+  align-items: start;
+}
+
+.booking-map-col {
+  position: sticky;
+  top: 20px;
+}
+
+.booking-list-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.search-input {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--r-ctrl);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  min-width: 210px;
+  flex: 1;
+  max-width: 300px;
+}
+.search-input::placeholder { color: var(--ink-3); }
+.search-input:focus { border-color: var(--accent); outline: none; }
+
+/* Horizontal Booking Card */
+.booking-card {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr) 142px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: border-color 140ms var(--ease), box-shadow 140ms var(--ease);
+}
+
+.booking-card:hover {
+  border-color: var(--line-strong);
+}
+
+.booking-card.is-selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.bc-media {
+  position: relative;
+  background: var(--raised);
+  min-height: 152px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid var(--line-soft);
+}
+
+.bc-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.bc-body {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.bc-body .house-title { font-size: 15px; line-height: 1.25; }
+.bc-body .house-desc {
+  font-size: 12px;
+  color: var(--ink-2);
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.bc-price {
+  padding: 14px 16px 14px 12px;
+  border-left: 1px solid var(--line-soft);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  text-align: right;
+  gap: 8px;
+}
+
+.bc-price b {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.1;
+}
+
+.bc-price small {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-3);
+  line-height: 1.3;
+}
+
+.bc-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+@media (max-width: 1180px) {
+  .booking-layout { grid-template-columns: minmax(0, 1fr); }
+  .booking-map-col { position: static; }
+  #housing-map { height: 300px !important; }
+}
+
+@media (max-width: 680px) {
+  .booking-card { grid-template-columns: minmax(0, 1fr); }
+  .bc-media { min-height: 160px; max-height: 180px; border-right: none; border-bottom: 1px solid var(--line-soft); }
+  .bc-price { border-left: none; border-top: 1px solid var(--line-soft); flex-direction: row; align-items: center; text-align: left; }
+  .bc-actions { flex-direction: row; width: auto; }
+}
+
+.map-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.pin-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+.pin-dot.red { background: #dc2626; }
+.pin-dot.blue { background: var(--accent); }
+.pin-dot.dark { background: var(--ink); }
+
+#housing-map {
+  width: 100%;
+  height: calc(100vh - 210px);
+  min-height: 440px;
+  max-height: 760px;
+  background: var(--raised);
+  z-index: 1;
+}
+:root[data-theme="dark"] #housing-map .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.9);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) #housing-map .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.9);
+  }
+}
+
+.leaflet-container { font-family: var(--font-sans); }
+
+.price-pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  transition: transform 120ms var(--ease), background-color 120ms var(--ease);
+}
+.price-pin:hover {
+  transform: scale(1.08);
+  border-color: var(--accent);
+  z-index: 900;
+}
+.price-pin.is-selected {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+  transform: scale(1.1);
+}
+
+.cse-pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(220, 38, 38, 0.45);
+}
+
+.dist-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent);
+  margin-top: 4px;
+}
+
+.ikea-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--accent);
+  margin-left: 6px;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.leaflet-popup-tip { background: var(--surface); }
+.map-popup h4 { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--ink); }
+.map-popup p { margin: 0 0 8px; font-size: 12px; color: var(--ink-2); }
+.map-popup-actions { display: flex; gap: 6px; align-items: center; }
+
+/* Controls & Rows */
+.ctrl-list { display: flex; flex-direction: column; }
+
+.ctrl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.ctrl-row:last-child { border-bottom: none; padding-bottom: 0; }
+.ctrl-row:first-child { padding-top: 0; }
+
+.ctrl-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ctrl-text strong { font-size: 14px; font-weight: 500; color: var(--ink); }
+.ctrl-text small { font-size: 12px; color: var(--ink-3); }
+
+.ctrl-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line-soft);
+  cursor: pointer;
+}
+.ctrl-label:last-child { border-bottom: none; padding-bottom: 0; }
+.ctrl-label:first-child { padding-top: 0; }
+
+.ctrl-label input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--ink);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.ctrl-label .ctrl-text { flex: 1; }
+.ctrl-price { font-family: var(--font-mono); font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+
+select {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--r-ctrl);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  cursor: pointer;
+  min-width: 144px;
+}
+select:hover { border-color: var(--line-strong); }
+
+/* Segmented Control */
+.seg {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--r-ctrl);
+  background: var(--raised);
+  border: 1px solid var(--line);
+  gap: 2px;
+}
+
+.seg button {
+  height: 28px;
+  padding: 0 14px;
+  border-radius: var(--r-sm);
+  border: none;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.seg button.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+
+/* Work Box */
+.work-box {
+  margin-top: 12px;
+  padding: 16px;
+  border-radius: var(--r-ctrl);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.work-box[hidden] { display: none; }
+
+.work-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.work-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 8px;
+  border-radius: var(--r-sm);
+  background: var(--raised);
+  color: var(--ink-2);
+}
+.status-pill.ok { background: var(--pos-soft); color: var(--pos); }
+
+/* Breakdown Rows */
+.bd-group { margin-bottom: 18px; }
+.bd-group:last-child { margin-bottom: 0; }
+
+.bd-group-title {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-3);
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+}
+
+.bd-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 92px 72px;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.bd-row:last-child { border-bottom: none; }
+
+.bd-name { font-size: 14px; color: var(--ink-2); min-width: 0; }
+.bd-row.is-primary .bd-name { color: var(--ink); font-weight: 500; }
+
+.bd-bar-wrap { height: 5px; border-radius: 3px; background: var(--raised); overflow: hidden; }
+.bd-bar { height: 100%; border-radius: 3px; background: var(--bar-3); transform-origin: left; transition: transform 300ms var(--ease); }
+.bd-row.is-primary .bd-bar { background: var(--accent); }
+
+.bd-val { font-family: var(--font-mono); font-size: 13px; font-weight: 500; text-align: right; color: var(--ink); white-space: nowrap; }
+
+/* Food Basket */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.cmp-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border-radius: var(--r-card);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  margin-bottom: 16px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.cmp-banner strong { font-family: var(--font-mono); font-weight: 500; color: var(--ink); }
+
+.basket-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
+
+.qty-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.qty-info { flex: 1; min-width: 0; }
+.qty-info span { display: block; font-size: 14px; color: var(--ink-3); }
+.qty-row.on .qty-info span { color: var(--ink); font-weight: 500; }
+.qty-info small { display: block; font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctrl);
+  padding: 2px;
+}
+.stepper button {
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+.stepper button:hover { background: var(--surface); color: var(--ink); }
+.stepper b { min-width: 24px; text-align: center; font-family: var(--font-mono); font-size: 13px; font-weight: 500; }
+
+/* Collapsible Euro-by-Euro Audit Accordion */
+.audit-card { margin-bottom: 16px; }
+details.audit-root > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  user-select: none;
+}
+details.audit-root > summary::-webkit-details-marker { display: none; }
+.audit-chev {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-3);
+  transition: transform 160ms var(--ease);
+}
+details[open] > summary .audit-chev { transform: rotate(90deg); }
+
+.audit-body {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+details.audit-group {
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctrl);
+  background: var(--bg);
+  overflow: hidden;
+}
+details.audit-group > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  user-select: none;
+}
+details.audit-group > summary::-webkit-details-marker { display: none; }
+details.audit-group > summary:hover { background: var(--raised); }
+
+.audit-lines {
+  border-top: 1px solid var(--line-soft);
+  background: var(--surface);
+  padding: 4px 14px 8px;
+}
+
+.audit-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.audit-line:last-child { border-bottom: none; }
+.audit-line span { min-width: 0; }
+.audit-line small { color: var(--ink-3); font-family: var(--font-mono); font-size: 11px; margin-left: 6px; }
+.audit-line b { font-family: var(--font-mono); font-size: 12px; font-weight: 500; color: var(--ink); white-space: nowrap; }
+
+.audit-total-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: var(--r-ctrl);
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+.audit-total-bar b { font-family: var(--font-mono); font-size: 14px; color: var(--accent); }
+
+/* Radio Plans */
+.plan-list { display: flex; flex-direction: column; gap: 8px; }
+
+/* Netflix-style Vertical Rectangular Plan Cards */
+.plan-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(238px, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+
+.plan-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 390px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  padding: 20px 18px;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: border-color 140ms var(--ease), box-shadow 140ms var(--ease), transform 140ms var(--ease);
+}
+
+.plan-card:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-2px);
+}
+
+.plan-card.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.pc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.pc-provider {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.pc-badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--raised);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.pc-badge.best { background: var(--accent-soft); color: var(--accent); }
+.pc-badge.flex { background: var(--pos-soft); color: var(--pos); }
+
+.pc-name {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+  letter-spacing: -0.015em;
+}
+
+.pc-price-block {
+  margin: 14px 0;
+  padding: 12px 0;
+  border-top: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.pc-avg {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.05;
+  color: var(--ink);
+}
+
+.pc-avg small {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-3);
+  margin-left: 4px;
+}
+
+.pc-promo {
+  font-size: 12px;
+  color: var(--ink-3);
+  margin-top: 6px;
+  line-height: 1.35;
+}
+
+.pc-benefits {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.pc-benefits li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+
+.pc-benefits li svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--pos);
+}
+
+.pc-benefits li.is-warn svg { color: var(--ink-3); }
+.pc-benefits li.is-warn { color: var(--ink-3); }
+
+.pc-footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pc-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+/* Configure Anything Inputs */
+.cfg-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cfg-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cfg-field label {
+  font-size: 12px;
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.cfg-field input, .cfg-field select {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: var(--r-ctrl);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  width: 100%;
+  min-width: 0;
+}
+.cfg-field input:focus, .cfg-field select:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.custom-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px 92px 32px;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 13px;
+}
+.custom-row:last-child { border-bottom: none; }
+
+@media (max-width: 900px) {
+  .cfg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .cfg-grid { grid-template-columns: minmax(0, 1fr); }
+  .custom-row { grid-template-columns: minmax(0, 1fr) 84px 32px; }
+  .custom-row .cr-kind { display: none; }
+}
+.plan-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: var(--r-card);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  cursor: pointer;
+  transition: border-color 140ms var(--ease), background-color 140ms var(--ease);
+}
+.plan-item:hover { border-color: var(--line-strong); }
+.plan-item.active { border-color: var(--accent); background: var(--accent-soft); }
+.plan-item input[type="radio"] { width: 17px; height: 17px; margin: 0; accent-color: var(--accent); flex-shrink: 0; }
+.plan-main { flex: 1; min-width: 0; }
+.plan-main strong { display: block; font-size: 14px; font-weight: 500; color: var(--ink); }
+.plan-main small { display: block; font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+.plan-price { text-align: right; flex-shrink: 0; }
+.plan-price b { display: block; font-family: var(--font-mono); font-size: 14px; font-weight: 500; color: var(--ink); }
+.plan-price small { display: block; font-size: 11px; color: var(--ink-3); }
+
+/* Notice & Progress */
+.notice {
+  padding: 14px 16px;
+  border-radius: var(--r-card);
+  background: var(--raised);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--ink-2);
+  margin-bottom: 16px;
+}
+.notice strong { color: var(--ink); font-weight: 600; }
+
+.prog-track { height: 6px; border-radius: 3px; background: var(--raised); overflow: hidden; margin-top: 10px; }
+.prog-fill { height: 100%; border-radius: 3px; background: var(--ink); transform-origin: left; transition: transform 300ms var(--ease); }
+
+/* Table */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line-soft); }
+th { font-size: 12px; font-weight: 500; color: var(--ink-3); }
+td.num, th.num { text-align: right; font-family: var(--font-mono); white-space: nowrap; }
+tr.is-current td { background: var(--accent-soft); color: var(--ink); font-weight: 500; }
+tr:last-child td { border-bottom: none; }
+
+/* Info Grid */
+.info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.info-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  padding: 20px;
+}
+.info-card h3 { margin: 0 0 8px; font-size: 15px; font-weight: 600; color: var(--ink); }
+.info-card p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--ink-2); }
+.info-card strong { color: var(--ink); font-weight: 600; }
+
+.sources {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--ink-3);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.footnote { margin-top: 16px; font-size: 12px; color: var(--ink-3); line-height: 1.5; }
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 50;
+  padding: 10px 16px;
+  border-radius: var(--r-ctrl);
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 160ms var(--ease), transform 160ms var(--ease);
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* Responsive */
+@media (max-width: 1120px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .split-hero, .split-side { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 900px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { display: none; }
+  .mobile-bar { display: block; }
+  .main { padding: 20px 16px 40px; }
+  .page-head { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .page-head h1 { font-size: 24px; }
+  .split-2, .basket-grid, .info-grid, .housing-grid { grid-template-columns: minmax(0, 1fr); }
+  .bd-row { grid-template-columns: minmax(0, 1fr) 56px 68px; gap: 8px; }
+}
+
+@media (max-width: 520px) {
+  .stats { grid-template-columns: minmax(0, 1fr); }
+  .preset-grid, .work-grid, .house-meta { grid-template-columns: minmax(0, 1fr); }
+  .chart-plot { gap: 8px; height: 220px; }
+  .bar-labels { gap: 8px; }
+  .bar-labels small { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar" aria-label="Navigare principală">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 21V9l4-3 4 3v12"/>
+          <path d="M12 21V5l4-3 4 3v16"/>
+          <path d="M2 21h20"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <strong>Groningen</strong>
+        <span>2027–28</span>
+      </div>
+    </div>
+
+    <nav class="nav-group">
+      <div class="nav-label">Secțiuni</div>
+      <a href="#buget" class="nav-item" data-nav="buget">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Buget</span>
+        <span class="nav-meta" id="nm-buget">—</span>
+      </a>
+      <a href="#cazari" class="nav-item" data-nav="cazari">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 10l9-7 9 7v11H3z"/><path d="M9 21v-7h6v7"/></svg>
+        <span>Cazări</span>
+        <span class="nav-meta" id="nm-cazari">13</span>
+      </a>
+      <a href="#mancare" class="nav-item" data-nav="mancare">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="20" r="1"/><circle cx="19" cy="20" r="1"/><path d="M2 3h3l2.4 12.2h12.2L21 7H6"/></svg>
+        <span>Mâncare</span>
+        <span class="nav-meta" id="nm-mancare">—</span>
+      </a>
+      <a href="#telefon" class="nav-item" data-nav="telefon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+        <span>Telefon</span>
+        <span class="nav-meta" id="nm-telefon">—</span>
+      </a>
+      <a href="#internet" class="nav-item" data-nav="internet">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="0.6"/></svg>
+        <span>Internet</span>
+        <span class="nav-meta" id="nm-internet">—</span>
+      </a>
+      <a href="#camera" class="nav-item" data-nav="camera">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 10v9M21 13v6M3 15h18M3 12h14a4 4 0 0 1 4 4"/></svg>
+        <span>Cameră IKEA</span>
+        <span class="nav-meta" id="nm-camera">—</span>
+      </a>
+      <a href="#sosire" class="nav-item" data-nav="sosire">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>Sosire și info</span>
+        <span class="nav-meta" id="nm-sosire">—</span>
+      </a>
+    </nav>
+
+    <div class="side-summary">
+      <div>
+        <span class="side-kpi-label">Total / lună</span>
+        <output class="side-kpi-val" id="side-monthly">—</output>
+      </div>
+      <div class="side-rows">
+        <div class="side-row"><span>La sosire</span><b id="side-start">—</b></div>
+        <div class="side-row"><span>Primul an</span><b id="side-year">—</b></div>
+        <div class="side-row" id="side-bal-row" hidden><span id="side-bal-label">Sold lunar</span><b id="side-bal">—</b></div>
+      </div>
+      <div class="side-actions">
+        <button type="button" class="btn btn-primary btn-sm btn-block" id="btn-copy">Copiază rezumat</button>
+      </div>
+      <div class="side-actions">
+        <button type="button" class="btn btn-sm" id="btn-theme" style="flex:1" title="Schimbă tema">
+          <span id="theme-label">Temă</span>
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-reset">Resetează</button>
+      </div>
+    </div>
+
+    <div class="side-credit">
+      Stil inspirat din <a href="https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/cal/DESIGN.md" target="_blank" rel="noopener">awesome-design-md / cal</a>.
+    </div>
+  </aside>
+
+  <!-- Mobile Header -->
+  <header class="mobile-bar">
+    <div class="mobile-bar-top">
+      <div class="brand" style="padding:0;border:none">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l4-3 4 3v12"/><path d="M12 21V5l4-3 4 3v16"/></svg>
+        </div>
+        <div class="brand-text"><strong>Groningen 2027–28</strong></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <output class="mobile-total" id="mob-monthly">—</output>
+        <button type="button" class="btn btn-sm" id="btn-theme-mob" aria-label="Schimbă tema">Temă</button>
+      </div>
+    </div>
+    <nav class="mobile-nav" aria-label="Secțiuni">
+      <a href="#buget" data-nav="buget">Buget</a>
+      <a href="#cazari" data-nav="cazari">Cazări</a>
+      <a href="#mancare" data-nav="mancare">Mâncare</a>
+      <a href="#telefon" data-nav="telefon">Telefon</a>
+      <a href="#internet" data-nav="internet">Internet</a>
+      <a href="#camera" data-nav="camera">IKEA</a>
+      <a href="#sosire" data-nav="sosire">Sosire</a>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main">
+    <!-- TAB: BUGET -->
+    <section class="view" id="t-buget">
+      <div class="page-head">
+        <div>
+          <h1>Cât costă viața în Groningen</h1>
+          <p>Estimare lunară și pentru primul an universitar 2027–28, bazată pe chirii reale, supermarketuri Lidl vs. AH și tarife RUG/DUO.</p>
+        </div>
+        <div class="head-actions">
+          <a href="#cazari" class="btn btn-sm">Alege cazare</a>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-copy-top">Copiază rezumat</button>
+        </div>
+      </div>
+
+      <div class="active-house" id="active-house-bar"></div>
+
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-label">Cost lunar (trai)</span>
+          <output class="stat-val" id="kpi-monthly">—</output>
+          <span class="stat-meta" id="kpi-monthly-meta">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Start + plăți unice</span>
+          <output class="stat-val" id="kpi-start">—</output>
+          <span class="stat-meta">Include taxa de studiu anuală (1×)</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Primul an, total</span>
+          <output class="stat-val" id="kpi-year">—</output>
+          <span class="stat-meta">12 luni trai + taxă 1× + start</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label" id="kpi-4-label">Taxă studiu (1×/an)</span>
+          <output class="stat-val" id="kpi-4-val">—</output>
+          <span class="stat-meta" id="kpi-4-meta">Plătită o singură dată pe an</span>
+        </div>
+      </div>
+
+      <div class="split-hero">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Structura bugetului lunar</h2>
+            <span class="card-sub">pondere pe categorii</span>
+          </div>
+          <div class="chart-wrap">
+            <div class="chart-plot" id="chart-plot"></div>
+            <div class="bar-labels" id="chart-labels"></div>
+            <div class="share-strip" id="share-strip"></div>
+            <div class="legend" id="share-legend"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="rent-header">
+            <h2 class="card-title">Chiria lunară</h2>
+            <output class="rent-figure" id="rv">575 €</output>
+          </div>
+          <input id="rent" type="range" min="350" max="1250" step="5" value="575" aria-label="Chiria lunară">
+          <div class="range-ends"><span>350 €</span><span>575 € median</span><span>1.250 €</span></div>
+          <div class="rent-hint" id="rent-hint"></div>
+          <div class="nav-label" style="padding:0 0 8px">Scenarii frecvente</div>
+          <div class="preset-grid">
+            <button type="button" class="preset-btn" data-preset="private">
+              <span>SSH Kornoelje</span>
+              <small>720 € · all-in</small>
+            </button>
+            <button type="button" class="preset-btn" data-preset="large">
+              <span>Sugar Homes Basic</span>
+              <small>725 € · preț real</small>
+            </button>
+            <button type="button" class="preset-btn" data-preset="ssh">
+              <span>SSH Proxima</span>
+              <small>865 € · lângă CSE</small>
+            </button>
+            <button type="button" class="preset-btn" data-preset="studio">
+              <span>Xior Zernike Comfy</span>
+              <small>945 € · preț real</small>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="split-side">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Defalcare lunară</h2>
+            <span class="card-sub" id="bd-total-label">—</span>
+          </div>
+          <div id="breakdown"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Opțiuni și context 2027</h2>
+            <span class="card-sub">salvare automată</span>
+          </div>
+          <div class="ctrl-list">
+            <label class="ctrl-label">
+              <input type="checkbox" id="incl" checked>
+              <span class="ctrl-text">
+                <strong>Utilități și internet incluse</strong>
+                <small>Debifează pentru contracte separate (+100 € utilități* + net)</small>
+              </span>
+            </label>
+            <label class="ctrl-label">
+              <input type="checkbox" id="furn">
+              <span class="ctrl-text">
+                <strong>Camera e deja mobilată</strong>
+                <small>Elimină mobilarea IKEA din necesarul la sosire</small>
+              </span>
+            </label>
+            <div class="ctrl-row">
+              <div class="ctrl-text">
+                <strong>Taxă studiu (2027–28)</strong>
+                <small>RUG: 2.771 € UE · 5.494 € UCG</small>
+              </div>
+              <select id="tuiMode" aria-label="Taxă de studiu">
+                <option value="2771">UE · 2.771 €/an</option>
+                <option value="5494">UCG · 5.494 €/an</option>
+                <option value="14400">Non-EU · 14.400 €/an</option>
+                <option value="0">Exclusă · 0 €</option>
+              </select>
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-text">
+                <strong>Depozit la mutare</strong>
+                <small>Maxim legal: 2 chirii de bază</small>
+              </div>
+              <select id="dep" aria-label="Depozit">
+                <option value="1">1 chirie</option>
+                <option value="2">2 chirii</option>
+              </select>
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-text">
+                <strong>Ieșiri și hobby-uri</strong>
+                <small>Cafenele, sport, evenimente</small>
+              </div>
+              <select id="fun" aria-label="Buget ieșiri">
+                <option value="80">Puțin · 80 €</option>
+                <option value="150" selected>Mediu · 150 €</option>
+                <option value="250">Mult · 250 €</option>
+              </select>
+            </div>
+            <label class="ctrl-label">
+              <input type="checkbox" id="taxMun">
+              <span class="ctrl-text">
+                <strong>Taxe municipale</strong>
+                <small>Groningen 2026: 24 €/lună (1 pers., 283,08 €/an) · ~14 € (2 pers.)</small>
+              </span>
+            </label>
+            <label class="ctrl-label">
+              <input type="checkbox" id="job">
+              <span class="ctrl-text">
+                <strong>Lucrez part-time</strong>
+                <small>Asigurare olandeză obligatorie (173 € − 140 € zorgtoeslag)</small>
+              </span>
+            </label>
+          </div>
+
+          <div class="work-box" id="work-box" hidden>
+            <div class="work-grid">
+              <div>
+                <div class="nav-label" style="padding:0 0 6px">Vârstă (minim 2027)</div>
+                <select id="age" style="width:100%" aria-label="Vârstă">
+                  <option value="9.56">18 ani · 9,56 €/h brut</option>
+                  <option value="11.47" selected>19 ani · 11,47 €/h brut</option>
+                  <option value="15.29">21+ ani · 15,29 €/h brut</option>
+                </select>
+              </div>
+              <div>
+                <div class="nav-label" style="padding:0 0 6px">Asigurare 2027</div>
+                <select id="insTier" style="width:100%" aria-label="Poliță asigurare">
+                  <option value="173">Medie · 173 €/lună</option>
+                  <option value="148">Ieftină · 148 €/lună</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <div class="work-meta">
+                <span>Ore lucrate / lună</span>
+                <strong id="hours-val" style="font-family:var(--font-mono)">32 h</strong>
+              </div>
+              <input id="hours" type="range" min="0" max="80" step="2" value="32" aria-label="Ore lucrate pe lună">
+              <div class="work-meta">
+                <span class="status-pill" id="duo-pill">—</span>
+                <span id="income-est" style="font-family:var(--font-mono);color:var(--pos)">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card audit-card">
+        <details class="audit-root" id="audit-root">
+          <summary>
+            <span><span class="audit-chev">▸</span> Unde se duce fiecare euro (desfășurător complet)</span>
+            <span class="card-sub" id="audit-summary-badge">—</span>
+          </summary>
+          <div class="audit-body" id="euro-audit"></div>
+        </details>
+      </div>
+
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-head">
+          <h2 class="card-title">Personalizează cheltuielile</h2>
+          <span class="card-sub">afișează doar ce se aplică chiriei tale</span>
+        </div>
+
+        <div style="font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:8px">Cheltuieli lunare</div>
+        <div class="cfg-grid" style="margin-bottom:18px">
+          <div class="cfg-field" id="wrap-cfg-util">
+            <label for="cfg-util">Utilități separate (€/lună)</label>
+            <input type="number" id="cfg-util" min="0" max="500" step="5">
+            <small style="font-size:11px;color:var(--ink-3)">Gaz, curent, apă (doar dacă nu sunt incluse)</small>
+          </div>
+          <div class="cfg-field" id="wrap-cfg-mun">
+            <label for="cfg-mun">Taxe municipale (€/lună)</label>
+            <input type="number" id="cfg-mun" min="0" max="200" step="1">
+            <small style="font-size:11px;color:var(--ink-3)">Groningen 2026: 24 €/lună (1 pers.) · ~14 € (2 pers.)</small>
+          </div>
+          <div class="cfg-field">
+            <label for="cfg-hyg">Igienă și haine (€/lună)</label>
+            <input type="number" id="cfg-hyg" min="0" max="500" step="5">
+            <small style="font-size:11px;color:var(--ink-3)">Gel de duș, detergent, haine ocazionale</small>
+          </div>
+          <div class="cfg-field">
+            <label for="cfg-study">Materiale studiu (€/lună)</label>
+            <input type="number" id="cfg-study" min="0" max="500" step="5">
+            <small style="font-size:11px;color:var(--ink-3)">Cărți, printuri, licențe</small>
+          </div>
+          <div class="cfg-field">
+            <label for="cfg-bike-m">Întreținere bicicletă (€/lună)</label>
+            <input type="number" id="cfg-bike-m" min="0" max="200" step="1">
+            <small style="font-size:11px;color:var(--ink-3)">Pană, frâne, lumini</small>
+          </div>
+          <div class="cfg-field">
+            <label for="cfg-pantry">Ulei &amp; condimente (€/lună)</label>
+            <input type="number" id="cfg-pantry" min="0" max="200" step="5">
+            <small style="font-size:11px;color:var(--ink-3)">Adăugat peste coșul săptămânal</small>
+          </div>
+          <div class="cfg-field">
+            <label for="cfg-fun-custom">Ieșiri și hobby-uri (€/lună)</label>
+            <input type="number" id="cfg-fun-custom" min="0" max="1500" step="10">
+            <small style="font-size:11px;color:var(--ink-3)">Cafenele, sport, evenimente</small>
+          </div>
+          <div class="cfg-field">
+            <label for="cfg-tui-custom">Taxă studiu (€/an)</label>
+            <input type="number" id="cfg-tui-custom" min="0" max="40000" step="50">
+            <small style="font-size:11px;color:var(--ink-3)">Real RUG 2027–28: 2.771 €/an UE</small>
+          </div>
+        </div>
+        <div id="cfg-incl-note" style="font-size:12px;color:var(--ink-3);margin:-8px 0 18px;padding:8px 12px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-ctrl)" hidden>
+          Utilitățile și internetul sunt <strong>incluse</strong> în chiria curentă (0 € extra). Debifează în panoul „Opțiuni și context 2027” dacă ai contracte separate.
+        </div>
+
+        <div style="font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:8px;padding-top:14px;border-top:1px solid var(--line-soft)">Costuri o singură dată (la sosire)</div>
+        <div class="cfg-grid">
+          <div class="cfg-field">
+            <label for="cfg-bike-start">Bicicletă second-hand (€)</label>
+            <input type="number" id="cfg-bike-start" min="0" max="1000" step="10">
+            <small style="font-size:11px;color:var(--ink-3)">Marktplaats / magazin SH Groningen</small>
+          </div>
+          <div class="cfg-field">
+            <label for="cfg-dep-custom">Depozit fix (€, 0 = auto 1×/2×)</label>
+            <input type="number" id="cfg-dep-custom" min="0" max="5000" step="25">
+            <small style="font-size:11px;color:var(--ink-3)">Ex. Sugar Homes are depozit fix 800 €</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-head">
+          <h2 class="card-title">Venituri &amp; cheltuieli proprii extra</h2>
+          <span class="card-sub" id="extra-net-meta">ex. DUO basisbeurs, gym, Spotify, părinți</span>
+        </div>
+        <div class="cfg-grid" style="grid-template-columns:minmax(0,1.6fr) 120px 140px auto;align-items:end;margin-bottom:12px">
+          <div class="cfg-field">
+            <label for="extra-name">Denumire</label>
+            <input type="text" id="extra-name" placeholder="ex. Gym / Spotify / DUO bursă" style="font-family:var(--font-sans)">
+          </div>
+          <div class="cfg-field">
+            <label for="extra-amt">Sumă (€/lună)</label>
+            <input type="number" id="extra-amt" min="0" max="5000" step="1" placeholder="25">
+          </div>
+          <div class="cfg-field">
+            <label for="extra-kind">Tip</label>
+            <select id="extra-kind" style="font-family:var(--font-sans)">
+              <option value="expense">Cheltuială (+)</option>
+              <option value="income">Venit (−)</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-add-extra" style="height:36px">Adaugă</button>
+        </div>
+        <div id="extra-list"></div>
+      </div>
+
+      <p class="footnote">Sumele cu badge <strong>Estimare</strong> sunt valori orientative pe care le poți edita direct mai sus.</p>
+    </section>
+
+    <!-- TAB: CAZARI -->
+    <section class="view" id="t-cazari" hidden>
+      <div class="page-head">
+        <div>
+          <h1>Opțiuni de cazare în Groningen</h1>
+          <p>Selectează o variantă ca să îi încarci automat chiria, utilitățile, mobilarea, depozitul și taxele în calculator.</p>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <input type="search" id="housing-search" class="search-input" placeholder="Caută (ex. Proxima, Sugar, Paddepoel...)" aria-label="Caută cazare">
+        <div class="filter-pills">
+          <button type="button" class="pill-btn active" data-hfilter="all" id="hf-all">Toate</button>
+          <button type="button" class="pill-btn" data-hfilter="real" id="hf-real">Preț real</button>
+          <button type="button" class="pill-btn" data-hfilter="estimate" id="hf-est">Estimări</button>
+          <button type="button" class="pill-btn" data-hfilter="trusted">Trusted</button>
+          <button type="button" class="pill-btn" data-hfilter="direct">Anunț direct</button>
+          <button type="button" class="pill-btn" data-hfilter="budget">Sub 760 €</button>
+          <button type="button" class="pill-btn" data-hfilter="toeslag">Huurtoeslag</button>
+        </div>
+        <select id="housing-sort" aria-label="Sortare cazări">
+          <option value="dist">Cel mai aproape de CSE</option>
+          <option value="asc">Preț crescător</option>
+          <option value="desc">Preț descrescător</option>
+        </select>
+      </div>
+
+      <div class="booking-layout">
+        <div class="booking-map-col">
+          <div class="map-card">
+            <div class="map-head">
+              <div>
+                <strong>Hartă Groningen · CSE (Bernoulliborg)</strong>
+                <div style="color:var(--ink-3);font-size:11px">Nijenborgh 9 · distanță cu bicicleta</div>
+              </div>
+              <div class="map-legend">
+                <span><i class="pin-dot red"></i>CSE</span>
+                <span><i class="pin-dot blue"></i>Activ</span>
+              </div>
+            </div>
+            <div id="housing-map" aria-label="Hartă interactivă cu cazările din Groningen și distanța până la CSE"></div>
+          </div>
+        </div>
+        <div class="booking-list-col" id="housing-grid"></div>
+      </div>
+
+      <div class="notice" style="margin-top:16px">
+        <strong>Context piață 2025 vs. 2026:</strong> mediana Kamernet a urcat de la <strong>~525–565 €</strong> (2025) la <strong>573–580 €</strong> (T1–T2 2026). Toate sursele oficiale recomandate de municipalitate sunt centralizate mai jos.
+      </div>
+
+      <div class="card" style="margin-top:20px">
+        <div class="card-head">
+          <h2 class="card-title">Directoriul oficial AtHomeInGroningen</h2>
+          <a href="https://www.athomeingroningen.com/housing-in-groningen/finding-a-room/" target="_blank" rel="noopener" style="font-size:12px">athomeingroningen.com ↗</a>
+        </div>
+        <p style="margin:0;font-size:13px;color:var(--ink-2)">Toate platformele recomandate oficial de municipalitate și universități (RUG / Hanze) pentru găsirea unei camere în Groningen:</p>
+        <div class="athome-grid">
+          <a class="athome-link" href="https://www.sshxl.nl/en" target="_blank" rel="noopener"><span>SSH Short-Stay</span><small>↗</small></a>
+          <a class="athome-link" href="https://www.room.nl/en/" target="_blank" rel="noopener"><span>ROOM.nl</span><small>↗</small></a>
+          <a class="athome-link" href="https://www.roommatch.nl/" target="_blank" rel="noopener"><span>Roommatch</span><small>↗</small></a>
+          <a class="athome-link" href="https://www.lefier.nl/" target="_blank" rel="noopener"><span>Lefier</span><small>↗</small></a>
+          <a class="athome-link" href="https://sugar-homes.com/" target="_blank" rel="noopener"><span>Sugar Homes</span><small>↗</small></a>
+          <a class="athome-link" href="https://www.campusgroningen.com/" target="_blank" rel="noopener"><span>Campus Groningen</span><small>↗</small></a>
+          <a class="athome-link" href="https://www.thevillagegroningen.nl/" target="_blank" rel="noopener"><span>The Village</span><small>↗</small></a>
+          <a class="athome-link" href="https://blockhouse.nl/" target="_blank" rel="noopener"><span>Blockhouse</span><small>↗</small></a>
+          <a class="athome-link" href="https://www.xiorstudenthousing.eu/" target="_blank" rel="noopener"><span>Xior Student Housing</span><small>↗</small></a>
+          <a class="athome-link" href="https://www.thesocialhub.co/groningen/" target="_blank" rel="noopener"><span>The Social Hub</span><small>↗</small></a>
+          <a class="athome-link" href="https://hospihousing.com/gb/" target="_blank" rel="noopener"><span>Hospi Housing</span><small>↗</small></a>
+          <a class="athome-link" href="https://www.grunoverhuur.nl/en-gb/" target="_blank" rel="noopener"><span>Gruno Verhuur</span><small>↗</small></a>
+          <a class="athome-link" href="https://www.rotsvast.nl/en/" target="_blank" rel="noopener"><span>Rotsvast</span><small>↗</small></a>
+          <a class="athome-link" href="https://www.vandermeulenmakelaars.nl/en/rental-properties/" target="_blank" rel="noopener"><span>Van der Meulen</span><small>↗</small></a>
+          <a class="athome-link" href="https://www.expatrentalsholland.com/" target="_blank" rel="noopener"><span>Expat Rentals</span><small>↗</small></a>
+          <a class="athome-link" href="https://steunpunthurengroningen.nl/en/" target="_blank" rel="noopener"><span>Steunpunt Huren</span><small>legal ↗</small></a>
+          <a class="athome-link" href="https://groningerstudentenbond.nl/wp-content/uploads/2026/08/Room-Book-2026.pdf" target="_blank" rel="noopener"><span>GSB Roombook 2026</span><small>PDF ↗</small></a>
+        </div>
+      </div>
+
+      <p class="footnote">Prețurile sunt intervale medii observate în 2026–2027. Nu transfera niciodată bani înainte de contract verificat. Pentru studiouri independente, verifică eligibilitatea pentru <strong>huurtoeslag</strong> pe <a href="https://www.belastingdienst.nl/wps/wcm/connect/nl/huurtoeslag/huurtoeslag" target="_blank" rel="noopener">belastingdienst.nl</a>.</p>
+    </section>
+
+    <!-- TAB: MANCARE -->
+    <section class="view" id="t-mancare" hidden>
+      <div class="page-head">
+        <div>
+          <h1>Mâncare și coș săptămânal</h1>
+          <p>Compară Lidl cu Albert Heijn (mărci proprii) și ajustează mesele în oraș.</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="Alege magazinul">
+          <button type="button" data-shop="0" id="shop-0" class="active">Lidl</button>
+          <button type="button" data-shop="1" id="shop-1">Albert Heijn</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span style="font-size:12px;color:var(--ink-3)">Profil:</span>
+          <button type="button" class="btn btn-sm" data-k="0.6">Econom</button>
+          <button type="button" class="btn btn-sm" data-k="1">Normal</button>
+          <button type="button" class="btn btn-sm" data-k="1.5">Generos</button>
+        </div>
+      </div>
+
+      <div class="cmp-banner">
+        <span id="cmp-text">—</span>
+        <strong id="cmp-month">—</strong>
+      </div>
+
+      <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+        <div class="stat">
+          <span class="stat-label">Supermarket / săpt.</span>
+          <output class="stat-val" id="food-groc-w">—</output>
+          <span class="stat-meta" id="food-shop-meta">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Total / săptămână</span>
+          <output class="stat-val" id="fw">—</output>
+          <span class="stat-meta">Include mesele în oraș</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Total / lună</span>
+          <output class="stat-val" id="fm">—</output>
+          <span class="stat-meta">× 52/12 + 30 € ulei și condimente</span>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-head">
+          <h2 class="card-title">Coșul săptămânal</h2>
+          <span class="card-sub">mărci proprii · oct 2026</span>
+        </div>
+        <div class="basket-grid" id="basket"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Mese în oraș, pe săptămână</h2>
+          <span class="card-sub">orientativ</span>
+        </div>
+        <div id="out"></div>
+      </div>
+
+      <p class="footnote">Prețuri de raft pentru mărci proprii (<a href="https://gierigegerda.nl/welke-supermarkt-is-het-goedkoopst/" target="_blank" rel="noopener">gierigegerda.nl, octombrie 2026</a>). Pieptul de pui și cașcavalul (*) sunt din surse anterioare din 2026.</p>
+    </section>
+
+    <!-- TAB: TELEFON -->
+    <section class="view" id="t-telefon" hidden>
+      <div class="page-head">
+        <div>
+          <h1>Abonament SIM-only</h1>
+          <p>Carduri comparative cu beneficii complete, rețea, roaming UE, eSIM și costul mediu lunar pe durata contractului.</p>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <div class="filter-pills">
+          <button type="button" class="pill-btn active" data-tfilter="all">Toate</button>
+          <button type="button" class="pill-btn" data-tfilter="flex">Anulabil lunar</button>
+          <button type="button" class="pill-btn" data-tfilter="kpn">Rețea KPN</button>
+          <button type="button" class="pill-btn" data-tfilter="big">20 GB+ / Nelimitat</button>
+        </div>
+        <span class="card-sub" id="tel-cur-meta">—</span>
+      </div>
+      <div class="plan-cards-grid" id="tel"></div>
+
+      <div class="card" style="margin-top:20px">
+        <div class="card-head">
+          <h2 class="card-title">Configurează abonament mobil propriu</h2>
+          <span class="card-sub">suprascrie selecția de mai sus</span>
+        </div>
+        <div class="cfg-grid" style="grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr)) auto;align-items:end">
+          <div class="cfg-field">
+            <label for="ctel-name">Nume ofertă</label>
+            <input type="text" id="ctel-name" placeholder="ex. Oferta mea 25 GB" style="font-family:var(--font-sans)">
+          </div>
+          <div class="cfg-field">
+            <label for="ctel-promo">Promo (€/lună)</label>
+            <input type="number" id="ctel-promo" min="0" max="150" step="0.25" value="5">
+          </div>
+          <div class="cfg-field">
+            <label for="ctel-pm">Luni promo</label>
+            <input type="number" id="ctel-pm" min="0" max="24" step="1" value="6">
+          </div>
+          <div class="cfg-field">
+            <label for="ctel-reg">Apoi (€/lună)</label>
+            <input type="number" id="ctel-reg" min="0" max="150" step="0.25" value="12">
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-use-ctel" style="height:36px">Folosește</button>
+        </div>
+      </div>
+
+      <p class="footnote">Contractele pe 1–2 ani pot cere IBAN olandez și adresă înregistrată (BRP). Tarife orientative observate în 2026 — verifică ofertele live pe <a href="https://www.belsimpel.nl/nieuws/2789/beste-sim-only-aanbiedingen-van-deze-week" target="_blank" rel="noopener">Belsimpel</a>.</p>
+    </section>
+
+    <!-- TAB: INTERNET -->
+    <section class="view" id="t-internet" hidden>
+      <div class="page-head">
+        <div>
+          <h1>Internet fix acasă</h1>
+          <p>Fibră, cablu și 5G pentru casă. Se adaugă în buget doar când internetul nu este inclus în chirie.</p>
+        </div>
+      </div>
+      <div class="notice" id="net-notice"></div>
+      <div class="filter-bar">
+        <div class="filter-pills">
+          <button type="button" class="pill-btn active" data-nfilter="all">Toate</button>
+          <button type="button" class="pill-btn" data-nfilter="fiber">Fibră</button>
+          <button type="button" class="pill-btn" data-nfilter="cable">Cablu</button>
+          <button type="button" class="pill-btn" data-nfilter="5g">5G Acasă</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:13px;color:var(--ink-2)">Împărțit între</span>
+          <select id="share" aria-label="Număr de colegi" style="min-width:128px">
+            <option value="1">Doar eu (1)</option>
+            <option value="2">2 colegi</option>
+            <option value="3">3 colegi</option>
+            <option value="4" selected>4 colegi</option>
+          </select>
+          <span class="card-sub" id="net-cur-meta">—</span>
+        </div>
+      </div>
+      <div class="plan-cards-grid" id="net"></div>
+
+      <div class="card" style="margin-top:20px">
+        <div class="card-head">
+          <h2 class="card-title">Configurează abonament internet propriu</h2>
+          <span class="card-sub">se împarte la numărul de colegi</span>
+        </div>
+        <div class="cfg-grid" style="grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr)) auto;align-items:end">
+          <div class="cfg-field">
+            <label for="cnet-name">Nume ofertă</label>
+            <input type="text" id="cnet-name" placeholder="ex. Fibră 200 Mbit adresă" style="font-family:var(--font-sans)">
+          </div>
+          <div class="cfg-field">
+            <label for="cnet-promo">Promo (€/lună)</label>
+            <input type="number" id="cnet-promo" min="0" max="200" step="0.25" value="20">
+          </div>
+          <div class="cfg-field">
+            <label for="cnet-pm">Luni promo</label>
+            <input type="number" id="cnet-pm" min="0" max="24" step="1" value="6">
+          </div>
+          <div class="cfg-field">
+            <label for="cnet-reg">Apoi (€/lună)</label>
+            <input type="number" id="cnet-reg" min="0" max="200" step="0.25" value="40">
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-use-cnet" style="height:36px">Folosește</button>
+        </div>
+      </div>
+
+      <p class="footnote">Disponibilitatea fibrei depinde de codul poștal. Compară live pe <a href="https://www.keuze.nl/en/internet/internet-only" target="_blank" rel="noopener">Keuze.nl</a>.</p>
+    </section>
+
+    <!-- TAB: CAMERA -->
+    <section class="view" id="t-camera" hidden>
+      <div class="page-head">
+        <div>
+          <h1>Mobilare IKEA</h1>
+          <p>Debifează ce ai deja. Produsele cu link direct <code>/p/</code> sunt separate de estimările orientative (căutări, categorii, pachete).</p>
+        </div>
+        <div class="head-actions">
+          <button type="button" class="btn btn-sm" id="ik-all">Bifează tot</button>
+          <button type="button" class="btn btn-sm" id="ik-none">Debifează tot</button>
+        </div>
+      </div>
+      <div class="notice" id="furn-notice" hidden>
+        <strong>Camera este marcată ca mobilată.</strong> Costul IKEA din „La început” este momentan 0 €, chiar dacă păstrezi bifele pentru referință.
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+          <div>
+            <span class="stat-label">Total mobilare selectată</span>
+            <output class="stat-val" id="ik" style="display:block;margin-top:4px">—</output>
+          </div>
+          <div style="text-align:right">
+            <span class="card-sub" id="ik-count">—</span>
+            <div style="display:flex;gap:8px;margin-top:6px;justify-content:flex-end;flex-wrap:wrap">
+              <span class="price-badge real" id="ik-real-sum">Preț real IKEA: —</span>
+              <span class="price-badge est" id="ik-est-sum">Estimare: —</span>
+            </div>
+          </div>
+        </div>
+        <div class="prog-track"><div class="prog-fill" id="ik-prog"></div></div>
+      </div>
+      <div id="ikea"></div>
+    </section>
+
+    <!-- TAB: SOSIRE -->
+    <section class="view" id="t-sosire" hidden>
+      <div class="page-head">
+        <div>
+          <h1>Sosire și ghid practic</h1>
+          <p>Necesarul de bani pentru prima lună, comparație pe scenarii și informații verificate.</p>
+        </div>
+      </div>
+      <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+        <div class="stat">
+          <span class="stat-label">Bani la sosire</span>
+          <output class="stat-val" id="s">—</output>
+          <span class="stat-meta">Înainte de primul salariu</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Primul an, total</span>
+          <output class="stat-val" id="y">—</output>
+          <span class="stat-meta">12 luni + start + depozit</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Recuperabil</span>
+          <output class="stat-val pos" id="s-dep">—</output>
+          <span class="stat-meta">Depozit (predare corectă)</span>
+        </div>
+      </div>
+
+      <div class="split-2">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Costuri unice (luna 0)</h2>
+            <span class="card-sub">sosire</span>
+          </div>
+          <div id="start"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Comparație scenarii</h2>
+            <span class="card-sub">2027–28</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Scenariu</th>
+                  <th class="num">Chirie</th>
+                  <th class="num">Lunar</th>
+                  <th class="num">Sosire</th>
+                </tr>
+              </thead>
+              <tbody id="scenario-rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-card">
+          <h3>Cazarea e provocarea principală</h3>
+          <p>Camera privată: median <strong>575 €</strong>. SSH pentru internaționali: <strong>700–900 €</strong> all-inclusive, cu taxă de rezervare (~113 €). Vezi toate cele <span id="info-house-count">13</span> opțiuni și link-urile oficiale în tab-ul <a href="#cazari">Cazări</a>.</p>
+        </div>
+        <div class="info-card">
+          <h3>Țepe și Huurcommissie</h3>
+          <p>Nu plăti nimic pentru o cameră nevăzută. Peste jumătate din anunțurile private analizate în 2026 cereau peste maximul legal pe puncte; <strong>Huurcommissie</strong> poate verifica și reduce chiria abuzivă.</p>
+        </div>
+        <div class="info-card">
+          <h3>Asigurare și eigen risico 2027</h3>
+          <p>Fără job (UE): cardul european (CEASS). Cu job: asigurare olandeză obligatorie, medie <strong>~173 €/lună</strong> (franșiză obligatorie <em>eigen risico</em> <strong>400 €/an</strong>) și <strong>zorgtoeslag</strong> max. 140 €/lună.</p>
+        </div>
+        <div class="info-card">
+          <h3>Job part-time și DUO 2027</h3>
+          <p>Salariu minim brut din 1 ianuarie 2027: <strong>9,56 €/h</strong> (18 ani), <strong>11,47 €/h</strong> (19 ani), <strong>15,29 €/h</strong> (21+ ani), plus 8% <em>vakantietoeslag</em>. Cu <strong>32 h/lună</strong> poți solicita finanțare DUO și transport studențesc.</p>
+        </div>
+      </div>
+
+      <div class="sources">
+        <span>Surse verificate:</span>
+        <a href="https://findlawyer.nl/get-your-deposit-back-groningen/" target="_blank" rel="noopener">Chirii și depozit</a>
+        <a href="https://www.rug.nl/education/bachelor/international-students/study-in-the-netherlands-groningen/accommodation?lang=en" target="_blank" rel="noopener">SSH și cazare RUG</a>
+        <a href="https://www.rug.nl/education/application-enrolment-tuition-fees/tuition-fee/bachelor?lang=en" target="_blank" rel="noopener">Taxe RUG 2027–28</a>
+        <a href="https://duo.nl/particulier/student-finance-citizens-eu-eer-switzerland-or-uk/eligibility.jsp" target="_blank" rel="noopener">DUO</a>
+        <a href="https://www.overstappen.nl/nieuws/dit-zijn-de-beste-internet-deals-van-december-2026/" target="_blank" rel="noopener">Internet</a>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const eur = n => Math.round(n).toLocaleString('ro-RO') + ' €';
+const e2 = n => n.toFixed(2).replace('.', ',') + ' €';
+const STORE_KEY = 'grn_light_v4';
+
+const CSE_COORD = [53.2405, 6.5363]; // RUG Faculty of Science & Engineering / CSE (Bernoulliborg, Nijenborgh 9)
+
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const R = 6371, toRad = d => d * Math.PI / 180;
+  const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function distInfo(h) {
+  const air = haversineKm(h.lat, h.lng, CSE_COORD[0], CSE_COORD[1]);
+  const bikeKm = air * 1.22; // realistic Groningen bike-path factor
+  const bikeMin = Math.max(2, Math.round((bikeKm / 15) * 60));
+  return { bikeKm, bikeMin };
+}
+
+const HOUSINGS = [
+  {
+    id: 'sugar-basic',
+    name: 'Sugar Homes · Basic Studio (27 m²)',
+    provider: 'Sugar Homes · oficial (Suikerlaan 1)',
+    rent: 725,
+    priceRange: '725 € fix din 1 aug 2026',
+    priceType: 'real',
+    priceSource: 'Verificat live pe sugar-homes.com/the-studios/ (€725/lună, depozit €800)',
+    area: 'Suikerlaan (vest, Suikerunie)',
+    type: 'Studio mobilat independent, 27 m²',
+    incl: true, furn: true, dep: '1', taxMun: false,
+    fee: 'Depozit fix 800 € · contract 12 luni',
+    toeslag: true, direct: true, trusted: true,
+    lat: 53.2110, lng: 6.5410,
+    img: 'https://sugar-homes.com/wp-content/uploads/2025/05/Suikerlaan-1-9743_03-1024x683.webp',
+    url: 'https://sugar-homes.com/the-studios/',
+    linkLabel: 'The Studios',
+    desc: 'Studio mobilat (podea vinil, 27 m²) cu utilități și internet incluse. Depozit 800 €. Eligibil potențial pentru huurtoeslag.'
+  },
+  {
+    id: 'sugar-luxe',
+    name: 'Sugar Homes · Luxe Studio (27 m²)',
+    provider: 'Sugar Homes · oficial (Suikerlaan 1)',
+    rent: 815,
+    priceRange: '815 € fix (2026)',
+    priceType: 'real',
+    priceSource: 'Verificat live pe sugar-homes.com/the-studios/ (€815/lună, depozit €800)',
+    area: 'Suikerlaan (vest, Suikerunie)',
+    type: 'Studio Luxe mobilat, 27 m²',
+    incl: true, furn: true, dep: '1', taxMun: false,
+    fee: 'Depozit fix 800 € · contract 12 luni',
+    toeslag: true, direct: true, trusted: true,
+    lat: 53.2116, lng: 6.5422,
+    img: 'https://sugar-homes.com/wp-content/uploads/2025/05/Suikerlaan-1-9743_13-scaled.webp',
+    url: 'https://sugar-homes.com/the-studios/',
+    linkLabel: 'The Studios',
+    desc: 'Studio Luxe mobilat (parchet laminat, electrocasnice încorporate, 27 m²). Depozit 800 €, utilități și internet incluse, posibil huurtoeslag.'
+  },
+  {
+    id: 'ssh-proxima',
+    name: 'SSH Proxima (Zernike Campus)',
+    provider: 'SSH · chiar pe campusul Zernike',
+    rent: 865,
+    priceRange: '~865 € single (~432 € împărțită)',
+    priceType: 'estimate',
+    priceSource: 'Valoare raportată (portal SSH cu login); nu este publicată live pe pagina de știri',
+    area: 'Zernikepark (lângă Bernoulliborg)',
+    type: 'Cameră modulară mobilată, mixt',
+    incl: true, furn: true, dep: '2', taxMun: false,
+    fee: '~113 € taxă rezervare SSH',
+    toeslag: false, direct: false, trusted: true,
+    lat: 53.2412, lng: 6.5318,
+    img: 'https://ssh-assets-gze2h6hrhrbsd7gt.z02.azurefd.net/ssh-prod-buck-prod-sharepoint-storage-container/Groningen%20-%20Proxima%20kamer%20groot.jpg',
+    url: 'https://www.sshxl.nl/en/news/proxima-offers-solution-to-peak-problem',
+    linkLabel: 'SSH Proxima',
+    desc: 'Cea mai apropiată cazare de CSE (Bernoulliborg). Exemplu raportat: ~865 €/lună single (~432 € cât timp e împărțită în perioada de vârf). Interval general SSH: 640–1.120 €.'
+  },
+  {
+    id: 'xior-zernike',
+    name: 'Xior · Zernike Tower · Comfy (21 m²)',
+    provider: 'Xior Student Housing · oficial',
+    rent: 945,
+    priceRange: '690 € bază + 255 € avans = 945 €',
+    priceType: 'real',
+    priceSource: 'Verificat pe pagina Xior: €690 chirie bază + €255 Monthly Advance Charges (Energy €97,50 · Service €60 · Internet/TV €17,50 · Furnishings €50 — suma afișată €255)',
+    area: 'Hoogeweg 1 (intrare Zernike)',
+    type: 'Studio Comfy 21 m², mobilat, baie/bucătărie proprie',
+    incl: true, furn: true, dep: '2', taxMun: false,
+    fee: 'Full pt. 26/27 (aplică din timp pt. 27/28)',
+    toeslag: true, direct: true, trusted: true,
+    lat: 53.2355, lng: 6.5378,
+    img: 'https://www.xiorstudenthousing.eu/wp-content/uploads/2026/03/NL_Groningen_ZernikeTower_Hero-1024x455.webp',
+    url: 'https://www.xiorstudenthousing.eu/netherlands/groningen/zernike-tower-student-accommodation/',
+    linkLabel: 'Zernike Tower',
+    desc: 'Total real: 690 € bază + 255 € avans lunar (energie, servicii, internet/TV, mobilă; suma rândurilor listate pe site e 225 €, dar Xior afișează 255 €). Eligibil huurtoeslag, gym și săli de studiu.'
+  },
+  {
+    id: 'xior-zernike-deluxe',
+    name: 'Xior · Zernike Tower · Deluxe (21–26 m²)',
+    provider: 'Xior Student Housing · oficial',
+    rent: 980,
+    priceRange: '725 € bază + 255 € avans = 980 €',
+    priceType: 'real',
+    priceSource: 'Verificat pe pagina Xior: €725 chirie bază + €255 Monthly Advance Charges (all-in)',
+    area: 'Hoogeweg 1 (intrare Zernike)',
+    type: 'Studio Deluxe 21–26 m², canapea + cuptor microunde',
+    incl: true, furn: true, dep: '2', taxMun: false,
+    fee: 'Full pt. 26/27 (aplică din timp pt. 27/28)',
+    toeslag: true, direct: true, trusted: true,
+    lat: 53.2359, lng: 6.5382,
+    img: 'https://www.xiorstudenthousing.eu/wp-content/uploads/2026/03/NL_Groningen_ZernikeTower_Location1-768x547.webp',
+    url: 'https://www.xiorstudenthousing.eu/netherlands/groningen/zernike-tower-student-accommodation/',
+    linkLabel: 'Zernike Tower',
+    desc: 'Varianta Deluxe: 725 € bază + 255 € avans lunar = 980 € all-in. Include canapea, măsuță de cafea, microunde, baie/bucătărie proprie, gym. Eligibil huurtoeslag.'
+  },
+  {
+    id: 'ssh-upsilon',
+    name: 'SSH Upsilon (Antaresstraat)',
+    provider: 'SSH · rezidență oficială RUG',
+    rent: 780,
+    priceRange: '700 – 860 € (2025: ~670–800 €)',
+    priceType: 'estimate',
+    priceSource: 'Interval orientativ (prețul exact apare doar în portalul SSH RUG Short-Stay)',
+    area: 'Paddepoel (între Zernike și centru)',
+    type: 'Studio / cameră mobilată, mixt',
+    incl: true, furn: true, dep: '2', taxMun: false,
+    fee: '~113 € taxă rezervare SSH',
+    toeslag: false, direct: false, trusted: true,
+    lat: 53.2314, lng: 6.5442,
+    img: 'https://ssh-assets-gze2h6hrhrbsd7gt.z02.azurefd.net/ssh-prod-buck-prod-sharepoint-storage-container/Groningen%20-%20header.jpg',
+    url: 'https://www.sshxl.nl/en/shortstay/university-of-groningen',
+    linkLabel: 'Portal SSH',
+    desc: 'Cel mai aproape complex SSH de facultatea CSE (Bernoulliborg). SSH nu are URL public separat pe cameră — rezervarea se face în portalul RUG Short-Stay.'
+  },
+  {
+    id: 'ssh-kornoelje',
+    name: 'SSH Kornoeljestraat (Cornus)',
+    provider: 'SSH · rezidență oficială RUG',
+    rent: 720,
+    priceRange: '660 – 790 € (2025: ~630–750 €)',
+    priceType: 'estimate',
+    priceSource: 'Interval orientativ (prețul exact apare doar în portalul SSH RUG Short-Stay)',
+    area: 'Paddepoel (lângă campus Zernike)',
+    type: 'Cameră cu baie proprie, bucătărie comună',
+    incl: true, furn: true, dep: '2', taxMun: false,
+    fee: '~113 € taxă rezervare SSH',
+    toeslag: false, direct: false, trusted: true,
+    lat: 53.2319, lng: 6.5481,
+    img: 'https://ssh-assets-gze2h6hrhrbsd7gt.z02.azurefd.net/ssh-prod-buck-prod-sharepoint-storage-container/Groningen%20-%20header.jpg',
+    url: 'https://www.sshxl.nl/en/shortstay/university-of-groningen',
+    linkLabel: 'Portal SSH',
+    desc: 'Peste 300 de studenți, baie proprie, bucătărie comună (6–7 colegi). Rezervarea se face în portalul SSH RUG Short-Stay (fără pagină publică separată per cameră).'
+  },
+  {
+    id: 'blockhouse',
+    name: 'Blockhouse · Short-Stay Student',
+    provider: 'Blockhouse · AtHomeInGroningen',
+    rent: 775,
+    priceRange: '700 – 850 € (orientativ all-in)',
+    priceType: 'estimate',
+    priceSource: 'Interval orientativ all-in (pagina principală nu afișează preț fix per cameră)',
+    area: 'Groningen (zona sud / centru)',
+    type: 'Studio / cameră mobilată short-stay',
+    incl: true, furn: true, dep: '1', taxMun: false,
+    fee: 'Rezervare directă online',
+    toeslag: false, direct: true, trusted: true,
+    lat: 53.2102, lng: 6.5655,
+    img: 'https://blockhouse.nl/wp-content/uploads/2024/03/short-stay-blockhouse.jpg',
+    url: 'https://blockhouse.nl/',
+    linkLabel: 'blockhouse.nl',
+    desc: 'Furnizor oficial listat pe AtHomeInGroningen, specializat în cazare short-stay mobilată pentru studenți internaționali.'
+  },
+  {
+    id: 'ssh-winschot',
+    name: 'SSH Winschoterdiep',
+    provider: 'SSH · rezidență oficială RUG',
+    rent: 790,
+    priceRange: '700 – 860 € (2025: ~670–800 €)',
+    priceType: 'estimate',
+    priceSource: 'Interval orientativ (prețul exact apare doar în portalul SSH RUG Short-Stay)',
+    area: 'Oosterpoortbuurt (lângă centru)',
+    type: 'Cameră spațioasă (~20 m²), mobilată',
+    incl: true, furn: true, dep: '2', taxMun: false,
+    fee: '~113 € taxă rezervare SSH',
+    toeslag: false, direct: false, trusted: true,
+    lat: 53.2145, lng: 6.5784,
+    img: 'https://ssh-assets-gze2h6hrhrbsd7gt.z02.azurefd.net/ssh-prod-buck-prod-sharepoint-storage-container/Groningen%20-%20header.jpg',
+    url: 'https://www.sshxl.nl/en/shortstay/university-of-groningen',
+    linkLabel: 'Portal SSH',
+    desc: 'Fostă clădire de birouri KPN transformată în complex studențesc modern (~20 m²). Rezervarea se face în portalul SSH RUG Short-Stay.'
+  },
+  {
+    id: 'ssh-blekers',
+    name: 'SSH Blekerslaan',
+    provider: 'SSH · rezidență oficială RUG',
+    rent: 740,
+    priceRange: '680 – 810 € (2025: ~650–770 €)',
+    priceType: 'estimate',
+    priceSource: 'Interval orientativ (prețul exact apare doar în portalul SSH RUG Short-Stay)',
+    area: 'Oosterpoortbuurt (lângă centru)',
+    type: 'Cameră mobilată, coridor comun',
+    incl: true, furn: true, dep: '2', taxMun: false,
+    fee: '~113 € taxă rezervare SSH',
+    toeslag: false, direct: false, trusted: true,
+    lat: 53.2127, lng: 6.5752,
+    img: 'https://ssh-assets-gze2h6hrhrbsd7gt.z02.azurefd.net/ssh-prod-buck-prod-sharepoint-storage-container/Groningen%20-%20header.jpg',
+    url: 'https://www.sshxl.nl/en/cities/groningen',
+    linkLabel: 'SSH Groningen',
+    desc: 'Clădire SSH mai mică (~50 de camere) în cartierul Oosterpoort, foarte aproape de centrul orașului.'
+  },
+  {
+    id: 'xior-eendracht',
+    name: 'Xior · Eendrachtskade',
+    provider: 'Xior Student Housing · oficial',
+    rent: 623,
+    priceRange: 'de la 623 € bază (+ avans lunar)',
+    priceType: 'estimate',
+    priceSource: 'Preț de bază indexat (€623); Xior adaugă separat Monthly Advance Charges (ca la Zernike Tower: +€255/lună)',
+    area: 'Eendrachtskade (centru-vest)',
+    type: 'Studio / cameră mobilată, mixt',
+    incl: true, furn: true, dep: '2', taxMun: false,
+    fee: 'Taxă administrativă clădire',
+    toeslag: true, direct: true, trusted: true,
+    lat: 53.2169, lng: 6.5562,
+    img: 'https://www.xiorstudenthousing.eu/wp-content/uploads/2026/03/NL_Groningen_Eendrachtskade_RoomComfy1-768x547.webp',
+    url: 'https://www.xiorstudenthousing.eu/netherlands/groningen/eendrachtskade-student-accommodation/',
+    linkLabel: 'xior.eu',
+    desc: 'Complex privat internațional administrat de Xior, aproape de centru și de canal. Rezervare directă fără hospiteren.'
+  },
+  {
+    id: 'xior-oosterhamrik',
+    name: 'Xior · Oosterhamrikkade',
+    provider: 'Xior Student Housing · oficial',
+    rent: 866,
+    priceRange: 'de la 866 € bază (+ avans lunar)',
+    priceType: 'estimate',
+    priceSource: 'Preț de bază indexat (€866); Xior adaugă separat Monthly Advance Charges (ca la Zernike Tower: +€255/lună)',
+    area: 'Oosterhamrikkade (nord-est)',
+    type: 'Studio modern mobilat',
+    incl: true, furn: true, dep: '2', taxMun: false,
+    fee: 'Taxă administrativă clădire',
+    toeslag: true, direct: true, trusted: true,
+    lat: 53.2266, lng: 6.5784,
+    img: 'https://www.xiorstudenthousing.eu/wp-content/uploads/2026/03/NL_Groningen_Carousel.webp',
+    url: 'https://www.xiorstudenthousing.eu/netherlands/groningen/#section-properties_list',
+    linkLabel: 'Xior Groningen',
+    desc: 'Complex Xior din lista oficială Groningen. Studiouri moderne mobilate, poziție bună între centru și nord.'
+  },
+  {
+    id: 'the-village-peizerweg',
+    name: 'The Village · Peizerweg (12 m²)',
+    provider: 'The Village Groningen · oficial',
+    rent: 805,
+    priceRange: '790 Basic · 805 Standard · 825 Premium',
+    priceType: 'estimate',
+    priceSource: 'Estimare din anunț istoric Kamernet (expirat 404); verifică tarifele live pe site',
+    area: 'Peizerweg (vest)',
+    type: 'Cameră mobilată IKEA, mixt, 1–12 luni',
+    incl: true, furn: true, dep: '1', taxMun: false,
+    fee: 'Rezervare directă online',
+    toeslag: false, direct: true, trusted: true,
+    lat: 53.2144, lng: 6.5356,
+    img: 'https://www.thevillagegroningen.nl/templates/media/branding/og-branding.png',
+    url: 'https://www.thevillagegroningen.nl/',
+    linkLabel: 'The Village',
+    desc: 'Comunitate de ~216 camere pentru studenți internaționali (nu female-only). Include mobilier IKEA, internet rapid, gym 24/7 și săli de studiu.'
+  },
+  {
+    id: 'social-hub',
+    name: 'The Social Hub (Boterdiep 9)',
+    provider: 'The Social Hub · oficial',
+    rent: 1090,
+    priceRange: '950 – 1.250 € (2025: ~900–1.150 €)',
+    priceType: 'estimate',
+    priceSource: 'Interval orientativ (tariful dinamic variază în funcție de perioadă și tip cameră)',
+    area: 'Boterdiep (centru)',
+    type: 'Cameră / studio premium all-in',
+    incl: true, furn: true, dep: '2', taxMun: false,
+    fee: 'Rezervare directă flexibilă',
+    toeslag: false, direct: true, trusted: true,
+    lat: 53.2225, lng: 6.5646,
+    img: 'https://www.thesocialhub.co/4a876d/globalassets/03.-property-pages/groningen/00-images/01-landing-page/amp-hero/groningen-the-social-hub-hero-mobile.png',
+    url: 'https://www.thesocialhub.co/groningen/',
+    linkLabel: 'thesocialhub.co',
+    desc: 'Include gym, bicicletă, curățenie, spații de lucru și evenimente. Cea mai comodă și scumpă variantă din Groningen.'
+  },
+  {
+    id: 'pararius-eeldersingel',
+    name: 'Eeldersingel · studio independent',
+    provider: 'Pararius · anunț studio',
+    rent: 780,
+    priceRange: '~780 € / lună (excl. util.)',
+    priceType: 'estimate',
+    priceSource: 'Estimare (pararius.com returnează 403 la verificare automată)',
+    area: 'Eeldersingel (lângă gară)',
+    type: 'Studio privat, gestoffeerd',
+    incl: false, furn: false, dep: '1', taxMun: true,
+    fee: 'Fără comision agenție (chiriaș)',
+    toeslag: true, direct: true, trusted: false,
+    lat: 53.2133, lng: 6.5579,
+    url: 'https://www.pararius.com/studio-for-rent/groningen/28f7d6f2/eeldersingel',
+    linkLabel: 'Anunț Pararius',
+    desc: 'Studio individual aproape de gară și centru, fără restricție de gen. Nu include mobila sau utilitățile; eligibil potențial pentru huurtoeslag.'
+  }
+];
+
+const F = [
+  ["Pâine integrală", .93, .93, 2],
+  ["Lapte 1 l", .82, .85, 2],
+  ["Ouă, 6 buc", 1.49, 1.99, 1],
+  ["Spaghetti 500 g", .36, .45, 1],
+  ["Orez 1 kg", .52, .65, 1],
+  ["Roșii conservă 400 g", .37, .37, 2],
+  ["Passata 500 g", .65, .69, 1],
+  ["Cartofi 1 kg", 1.16, 1.12, 1],
+  ["Ceapă 1 kg", .89, .95, 1],
+  ["Roșii 500 g", .95, 1.79, 1],
+  ["Castravete", .69, .75, 2],
+  ["Banane 1 kg", 1.15, 1.19, 1],
+  ["Fasole verde congelată", .87, .93, 1],
+  ["Piept de pui 500 g*", 3.99, 5.49, 2],
+  ["Gouda 500 g*", 3.49, 4.49, 1],
+  ["Mozzarella", .86, .87, 2],
+  ["Iaurt quark 500 g", 1.19, .85, 2],
+  ["Unt 250 g", 1.09, 1.15, 1],
+  ["Unt de arahide", .70, .81, 0],
+  ["Cafea 500 g", 2.45, 2.49, 0],
+  ["Cola 1,5 l", .76, .79, 1],
+  ["Chips 250 g", .89, .95, 1]
+];
+
+const O = [
+  ["Cantină universitară", 6, 2],
+  ["Kebab / street food", 6, 0],
+  ["Restaurant", 15, 0]
+];
+
+const T = [
+  {
+    name: "Lebara 10 GB", provider: "Lebara", network: "KPN",
+    promo: 4, promoMo: 6, reg: 8, term: 24, badge: "Cel mai ieftin", badgeKind: "best",
+    url: "https://www.lebara.nl/en/sim-only.html",
+    flex: false, big: false,
+    benefits: [
+      { t: "10 GB date 4G/5G pe rețeaua KPN" },
+      { t: "150 min/SMS în NL + UE" },
+      { t: "Roaming inclus în UE (România)" },
+      { t: "Preț promo 4 € primele 6 luni" },
+      { t: "Contract 2 ani · poate cere IBAN NL", warn: true }
+    ]
+  },
+  {
+    name: "Simyo 20 GB", provider: "Simyo", network: "KPN",
+    promo: 3.5, promoMo: 12, reg: 11, term: 24, badge: "Best value", badgeKind: "best",
+    url: "https://www.simyo.nl/sim-only",
+    flex: false, big: true,
+    benefits: [
+      { t: "20 GB date pe rețeaua KPN" },
+      { t: "400 min/SMS incluse" },
+      { t: "eSIM gratuit disponibil în app" },
+      { t: "Ajustare lunară bundle din aplicație" },
+      { t: "Contract 2 ani · taxă activare posibilă", warn: true }
+    ]
+  },
+  {
+    name: "Youfone 40 GB", provider: "Youfone", network: "KPN",
+    promo: 1, promoMo: 6, reg: 12, term: 24, badge: "Multi GB", badgeKind: "",
+    url: "https://www.youfone.nl/sim-only",
+    flex: false, big: true,
+    benefits: [
+      { t: "40 GB date rapide pe rețeaua KPN" },
+      { t: "300 min/SMS în NL + UE" },
+      { t: "Plafon de date (dataplafond) anti-cost" },
+      { t: "1 € / lună în primele 6 luni" },
+      { t: "Contract 2 ani · poate cere IBAN NL", warn: true }
+    ]
+  },
+  {
+    name: "Ben 15 GB (lunar)", provider: "Ben", network: "Odido",
+    promo: 9.5, promoMo: 0, reg: 9.5, term: 1, badge: "Fără contract", badgeKind: "flex",
+    url: "https://www.ben.nl/sim-only",
+    flex: true, big: false,
+    benefits: [
+      { t: "Anulabil în fiecare lună (flexibil)" },
+      { t: "15 GB pe rețeaua Odido 5G" },
+      { t: "200 min/SMS + roaming UE" },
+      { t: "Ideal în primele luni înainte de IBAN NL" },
+      { t: "Cost lunar ușor mai mare decât 2 ani", warn: true }
+    ]
+  },
+  {
+    name: "hollandsnieuwe 40 GB", provider: "hollandsnieuwe", network: "Vodafone",
+    promo: 1, promoMo: 4, reg: 10.5, term: 24, badge: "1-op-1 bundle", badgeKind: "",
+    url: "https://www.hollandsnieuwe.nl/sim-only",
+    flex: false, big: true,
+    benefits: [
+      { t: "40 GB pe rețeaua Vodafone" },
+      { t: "Sistem flexibil 1 min/SMS = 1 MB" },
+      { t: "Roaming UE inclus (România)" },
+      { t: "Promo agresiv primele 4 luni" },
+      { t: "Contract 2 ani · verificare adresă NL", warn: true }
+    ]
+  },
+  {
+    name: "Odido Nelimitat", provider: "Odido", network: "Odido",
+    promo: 13.75, promoMo: 3, reg: 27.5, term: 24, badge: "Unlimited 5G", badgeKind: "",
+    url: "https://www.odido.nl/mobiel-abonnement/sim-only",
+    flex: false, big: true,
+    benefits: [
+      { t: "Date nelimitate 5G în Olanda" },
+      { t: "Apeluri & SMS nelimitate NL + UE" },
+      { t: "Bun pentru hotspot laptop / facultate" },
+      { t: "eSIM instant disponibil" },
+      { t: "Preț întreg mare după 3 luni", warn: true }
+    ]
+  }
+];
+
+const N = [
+  {
+    name: "Youfone Fibră 100", provider: "Youfone", tech: "fiber", techLabel: "Fibră",
+    promo: 19.5, promoMo: 8, reg: 39, term: 12, badge: "Cel mai ieftin", badgeKind: "best",
+    url: "https://www.youfone.nl/internet",
+    benefits: [
+      { t: "100 Mbit/s simetric (down & up)" },
+      { t: "Rețea fibră KPN stabilă" },
+      { t: "Modem Wi-Fi inclus gratuit" },
+      { t: "Promo 19,50 € în primele 8 luni" },
+      { t: "Contract 12 luni · verifică adresa", warn: true }
+    ]
+  },
+  {
+    name: "Budget Thuis Fibră 100", provider: "Budget Thuis", tech: "fiber", techLabel: "Fibră",
+    promo: 21, promoMo: 6, reg: 36, term: 12, badge: "Best value", badgeKind: "best",
+    url: "https://www.budgetthuis.nl/internet-tv/",
+    benefits: [
+      { t: "100 Mbit/s fibră optică simetrică" },
+      { t: "Preț regulat mic după promoție" },
+      { t: "Modem inclus în abonament" },
+      { t: "Bun pentru 1–3 colegi de casă" },
+      { t: "Fără TV inclus (internet-only)", warn: true }
+    ]
+  },
+  {
+    name: "Ziggo Cablu 200", provider: "Ziggo", tech: "cable", techLabel: "Cablu",
+    promo: 20.98, promoMo: 9, reg: 41.95, term: 12, badge: "Acoperire mare", badgeKind: "",
+    url: "https://www.ziggo.nl/internet",
+    benefits: [
+      { t: "200 Mbit/s download prin cablu coax" },
+      { t: "Disponibil în aproape tot Groningen" },
+      { t: "SmartWifi modem inclus" },
+      { t: "Promo 9 luni la jumătate de preț" },
+      { t: "Upload mai mic decât la fibră", warn: true }
+    ]
+  },
+  {
+    name: "Youfone Fibră 200", provider: "Youfone", tech: "fiber", techLabel: "Fibră",
+    promo: 21.25, promoMo: 8, reg: 42.5, term: 12, badge: "Pt. 3–4 colegi", badgeKind: "",
+    url: "https://www.youfone.nl/internet",
+    benefits: [
+      { t: "200 Mbit/s simetric (down & up)" },
+      { t: "Excelent pentru videoconferințe și cloud" },
+      { t: "Modem Wi-Fi inclus" },
+      { t: "Promo 8 luni la 21,25 €" },
+      { t: "Contract 12 luni", warn: true }
+    ]
+  },
+  {
+    name: "Odido 5G Acasă 300", provider: "Odido", tech: "5g", techLabel: "5G Acasă",
+    promo: 27.5, promoMo: 0, reg: 27.5, term: 1, badge: "Fără cabluri", badgeKind: "flex",
+    url: "https://www.odido.nl/internet/klik-en-klaar",
+    benefits: [
+      { t: "Până la 300 Mbit/s prin router 5G" },
+      { t: "Anulabil lunar (ideal short-stay)" },
+      { t: "Plug & play — fără tehnician" },
+      { t: "Îl poți muta la altă adresă rapid" },
+      { t: "Viteza depinde de semnalul 5G", warn: true }
+    ]
+  },
+  {
+    name: "KPN Fibră 100", provider: "KPN", tech: "fiber", techLabel: "Fibră",
+    promo: 30, promoMo: 12, reg: 44, term: 12, badge: "Premium", badgeKind: "",
+    url: "https://www.kpn.com/internet.htm",
+    benefits: [
+      { t: "100 Mbit/s fibră KPN premium" },
+      { t: "Promoția ține tot primul an (12 luni)" },
+      { t: "Modem KPN Box Wi-Fi 6 inclus" },
+      { t: "Reducere dacă ai mobil la KPN/Simyo" },
+      { t: "Cel mai mare preț standard (44 €)", warn: true }
+    ]
+  }
+];
+
+const IKEA_CATS = [
+  ["Preț real verificat IKEA NL (pagini directe /p/)", "real", [
+    ["2 cearșafuri DVALA 90×200 (6,99 €/buc)", 14, "https://www.ikea.com/nl/en/p/dvala-fitted-sheet-black-20357169/", "IKEA /p/", "Preț live: 6,99 €/buc (13,98 € total)"],
+    ["Raft KALLAX 77×147", 50, "https://www.ikea.com/nl/en/p/kallax-shelving-unit-white-80275887/", "IKEA /p/", "Preț live: 49,99 €"],
+    ["Lampă birou NÄVLINGE LED", 15, "https://www.ikea.com/nl/en/p/navlinge-led-desk-lamp-green-20637132/", "IKEA /p/", "Preț live: 14,99 €"],
+    ["Farfurii și boluri OFTAST (10 × 0,79 €)", 8, "https://www.ikea.com/nl/en/p/oftast-plate-white-30258913/", "IKEA /p/", "Preț live: 0,79 €/buc (7,90 € total)"],
+    ["Tacâmuri FÖRNUFT (24 piese)", 10, "https://www.ikea.com/nl/en/p/fornuft-24-piece-cutlery-set-stainless-steel-70014999/", "IKEA /p/", "Preț live: 9,99 €"],
+    ["Oale ANNONS (set 5 piese)", 13, "https://www.ikea.com/nl/en/p/annons-5-piece-cookware-set-glass-stainless-steel-90207402/", "IKEA /p/", "Preț live: 12,99 €"]
+  ]],
+  ["Estimări orientative (căutare / categorie / pachete)", "est", [
+    ["Cadru pat NEIDEN 90×200 + LURÖY", 99, "https://www.ikea.com/nl/en/search/?q=NEIDEN+bed+frame+90x200", "Căutare IKEA", "Link de căutare; preț orientativ"],
+    ["Saltea VESTERÖY 90×200", 109, "https://www.ikea.com/nl/en/search/?q=VESTER%C3%96Y+90x200", "Căutare IKEA", "Link de căutare; preț orientativ"],
+    ["Pilotă SMÅSPORRE 140×200", 30, "https://www.ikea.com/nl/en/search/?q=SM%C3%85SPORRE+duvet", "Căutare IKEA", "Link de căutare; preț orientativ"],
+    ["Pernă SMÅSPORRE (înaltă)", 8, "https://www.ikea.com/nl/en/search/?q=SM%C3%85SPORRE+pillow", "Căutare IKEA", "Link de căutare; preț orientativ"],
+    ["2 seturi lenjerie (husă + față pernă)", 40, "https://www.ikea.com/nl/en/cat/quilt-cover-sets-10680/", "Categorie IKEA", "Link categorie; preț orientativ"],
+    ["Birou LAGKAPTEN / ADILS 120×60", 45, "https://www.ikea.com/nl/en/search/?q=LAGKAPTEN+ADILS", "Căutare IKEA", "Link de căutare; preț orientativ"],
+    ["Scaun birou FLINTAN", 90, "https://www.ikea.com/nl/en/cat/office-chairs-20654/", "Categorie IKEA", "Link categorie; preț orientativ"],
+    ["Dulap KLEPPSTAD 2 uși", 100, "https://www.ikea.com/nl/en/search/?q=KLEPPSTAD+wardrobe", "Căutare IKEA", "Link de căutare; preț orientativ"],
+    ["Spot clemă NÄVLINGE LED", 12, "https://www.ikea.com/nl/en/search/?q=N%C3%84VLINGE+clamp", "Căutare IKEA", "Link de căutare; preț orientativ"],
+    ["Perdele HILJA + șină RÄCKA (pachet)", 35, "https://www.ikea.com/nl/en/p/racka-curtain-rod-combination-with-wall-ceiling-brackets-with-finials-white-s79634061/", "Doar șina RÄCKA", "Link doar pt. șina RÄCKA (~9,96 €); totalul include perdele (estimare)"],
+    ["Umerașe SPRUTTIG + oglindă + coș rufe (pachet)", 30, "https://www.ikea.com/nl/en/p/spruttig-hanger-black-20317079/", "Doar SPRUTTIG", "Link doar pt. umerașe (~1,49 €); restul e estimat"],
+    ["Prosoape VÅGSJÖN (baie + mâini)", 25, "https://www.ikea.com/nl/en/search/?q=V%C3%85GSJ%C3%96N+towel", "Căutare IKEA", "Link de căutare; preț orientativ"],
+    ["Livrare camion IKEA NL (>125 kg)", 60, "https://www.ikea.com/nl/en/customer-service/services/delivery/", "Livrare IKEA", "Tariful variază după greutate / adresă"]
+  ]]
+];
+const IKEA_ALL = IKEA_CATS.flatMap(([, kind, list]) => list.map(item => [...item, kind]));
+
+const PRESETS = {
+  private: { rent: 720, incl: true, furn: true, dep: "2", fun: "150", label: "SSH Kornoelje", housingId: "ssh-kornoelje" },
+  large:   { rent: 725, incl: true, furn: true, dep: "1", fun: "150", label: "Sugar Homes Basic", housingId: "sugar-basic" },
+  ssh:     { rent: 865, incl: true, furn: true, dep: "2", fun: "150", label: "SSH Proxima", housingId: "ssh-proxima" },
+  studio:  { rent: 945, incl: true, furn: true, dep: "2", fun: "200", label: "Xior Zernike Comfy", housingId: "xior-zernike" }
+};
+
+function defaultState() {
+  return {
+    housingId: 'ssh-proxima',
+    rent: 865,
+    incl: true,
+    furn: true,
+    tuiMode: "2771",
+    dep: "1",
+    fun: "150",
+    taxMun: false,
+    job: false,
+    age: "11.47",
+    insTier: "173",
+    hours: 32,
+    shop: 0,
+    qf: F.map(x => x[3]),
+    qo: O.map(x => x[2]),
+    tel: 0,
+    net: 0,
+    tFilter: 'all',
+    nFilter: 'all',
+    customTel: null,
+    customNet: null,
+    share: 4,
+    cfg: {
+      util: 100,
+      mun: 24,
+      hyg: 60,
+      study: 50,
+      bikeM: 10,
+      pantry: 30,
+      bikeStart: 100,
+      depCustom: 0
+    },
+    extras: [],
+    ikea: IKEA_ALL.map(() => true),
+    hFilter: 'all',
+    hSort: 'dist',
+    hQuery: '',
+    auditOpen: false,
+    auditGroups: {}
+  };
+}
+
+let state = loadState();
+
+function loadState() {
+  const def = defaultState();
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return def;
+    const s = JSON.parse(raw);
+    return {
+      ...def,
+      ...s,
+      cfg: { ...def.cfg, ...(s.cfg || {}) },
+      extras: Array.isArray(s.extras) ? s.extras : [],
+      qf: Array.isArray(s.qf) && s.qf.length === F.length ? s.qf : def.qf,
+      qo: Array.isArray(s.qo) && s.qo.length === O.length ? s.qo : def.qo,
+      ikea: Array.isArray(s.ikea) && s.ikea.length === IKEA_ALL.length ? s.ikea : def.ikea
+    };
+  } catch {
+    return def;
+  }
+}
+
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {}
+}
+
+const avgPlan = (p, n) => {
+  const pm = Math.min(p.promoMo || 0, n);
+  return (p.promo * pm + p.reg * (n - pm)) / n;
+};
+
+const activeTelObj = () => state.customTel ? state.customTel : (T[state.tel] || T[0]);
+const activeNetObj = () => state.customNet ? state.customNet : (N[state.net] || N[0]);
+
+const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+const WARN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+
+const CHART_KEYS = [
+  { key: "rent", label: "Chirie", color: "var(--accent)" },
+  { key: "food", label: "Mâncare", color: "var(--bar-1)" },
+  { key: "fun", label: "Ieșiri", color: "var(--bar-2)" },
+  { key: "bills", label: "Utilități & net", color: "var(--bar-3)" },
+  { key: "other", label: "Restul", color: "var(--bar-4)" }
+];
+
+function initStaticDOM() {
+  $('chart-plot').innerHTML = `
+    <div class="chart-grid" aria-hidden="true">
+      <div class="chart-grid-line"><span id="cg-max"></span></div>
+      <div class="chart-grid-line"><span id="cg-mid"></span></div>
+      <div class="chart-grid-line"></div>
+    </div>
+    ${CHART_KEYS.map(c => `
+      <div class="bar-col" data-key="${c.key}">
+        <span class="bar-val" id="bv-${c.key}">0 €</span>
+        <div class="bar-track"><div class="bar-fill" id="bf-${c.key}"></div></div>
+      </div>
+    `).join('')}
+  `;
+  $('chart-labels').innerHTML = CHART_KEYS.map(c => `
+    <div><span>${c.label}</span><small id="bp-${c.key}">0%</small></div>
+  `).join('');
+
+  renderPlans('tel', T, 24);
+  renderPlans('net', N, 12);
+
+  let idx = 0;
+  $('ikea').innerHTML = IKEA_CATS.map(([cat, kind, list]) => {
+    const isReal = kind === 'real';
+    const badge = isReal
+      ? '<span class="price-badge real">Preț real IKEA</span>'
+      : '<span class="price-badge est">Estimare</span>';
+    const rows = list.map(([name, price, url, linkTxt, note]) => {
+      const i = idx++;
+      return `
+        <label class="ctrl-label">
+          <input type="checkbox" class="ik-cb" data-idx="${i}">
+          <span class="ctrl-text">
+            <strong>${name} ${badge} <a href="${url}" target="_blank" rel="noopener" class="ikea-link" onclick="event.stopPropagation()">${linkTxt} ↗</a></strong>
+            <small>${note}</small>
+          </span>
+          <span class="ctrl-price">${price} €</span>
+        </label>
+      `;
+    }).join('');
+    return `
+      <div class="section-split-head ${isReal ? 'is-real' : 'is-est'}" style="margin-bottom:10px${isReal ? '' : ';margin-top:20px'}">
+        <h3>${cat} ${badge}</h3>
+        <span class="ssh-meta">${list.length} produse</span>
+      </div>
+      <div class="card" style="margin-bottom:4px"><div class="ctrl-list">${rows}</div></div>
+    `;
+  }).join('');
+}
+
+function renderPlans(id, list, months) {
+  const isTel = id === 'tel';
+  const curIdx = state[id];
+  const usingCustom = isTel ? !!state.customTel : !!state.customNet;
+  const filterVal = isTel ? state.tFilter : state.nFilter;
+
+  const filtered = list.map((p, i) => ({ p, i })).filter(({ p }) => {
+    if (filterVal === 'all') return true;
+    if (isTel) {
+      if (filterVal === 'flex') return p.flex;
+      if (filterVal === 'kpn') return p.network === 'KPN';
+      if (filterVal === 'big') return p.big;
+    } else {
+      return p.tech === filterVal;
+    }
+    return true;
+  });
+
+  $(id).innerHTML = filtered.map(({ p, i }) => {
+    const active = !usingCustom && i === curIdx;
+    const avg = avgPlan(p, months);
+    const shareNote = !isTel && state.share > 1 ? ` (${e2(avg / state.share)} / pers.)` : '';
+    return `
+      <article class="plan-card${active ? ' active' : ''}" data-pick-plan="${id}" data-plan-idx="${i}">
+        <div class="pc-top">
+          <span class="pc-provider">${isTel ? `${p.provider} · ${p.network}` : `${p.provider} · ${p.techLabel}`}</span>
+          ${p.badge ? `<span class="pc-badge ${p.badgeKind || ''}">${p.badge}</span>` : ''}
+        </div>
+        <h3 class="pc-name">${p.name}</h3>
+        <div class="pc-price-block">
+          <div class="pc-avg">${e2(avg)}<small>/ lună</small></div>
+          <div class="pc-promo">${p.promoMo ? `${e2(p.promo)} primele ${p.promoMo} luni, apoi ${e2(p.reg)}` : `${e2(p.reg)} / lună fix`}${shareNote}</div>
+        </div>
+        <ul class="pc-benefits">
+          ${p.benefits.map(b => `<li class="${b.warn ? 'is-warn' : ''}">${b.warn ? WARN_SVG : CHECK_SVG}<span>${b.t}</span></li>`).join('')}
+        </ul>
+        <div class="pc-footer">
+          <button type="button" class="btn ${active ? 'btn-primary' : ''} btn-sm btn-block" data-pick-plan="${id}" data-plan-idx="${i}">
+            ${active ? 'Selectat în buget' : 'Alege acest plan'}
+          </button>
+          <div class="pc-meta-row">
+            <span>${p.term === 1 ? 'Anulabil lunar' : `Contract ${p.term} luni`}</span>
+            <a href="${p.url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Sursă oficială ↗</a>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+
+  const fAttr = isTel ? 'data-tfilter' : 'data-nfilter';
+  document.querySelectorAll(`[${fAttr}]`).forEach(b => {
+    b.classList.toggle('active', b.getAttribute(fAttr) === filterVal);
+  });
+}
+
+function renderExtras() {
+  const box = $('extra-list');
+  if (!box) return;
+  if (!state.extras.length) {
+    box.innerHTML = '<div style="font-size:13px;color:var(--ink-3);padding:4px 0">Nu ai adăugat încă venituri sau cheltuieli proprii.</div>';
+    return;
+  }
+  box.innerHTML = state.extras.map((ex, i) => `
+    <div class="custom-row">
+      <span><strong>${ex.name}</strong></span>
+      <span style="font-family:var(--font-mono);text-align:right;color:${ex.kind === 'income' ? 'var(--pos)' : 'var(--ink)'}">${ex.kind === 'income' ? '−' : '+'}${eur(ex.amt)} / lună</span>
+      <span class="cr-kind price-badge ${ex.kind === 'income' ? 'real' : 'est'}">${ex.kind === 'income' ? 'Venit' : 'Extra'}</span>
+      <button type="button" class="btn btn-ghost btn-sm" data-del-extra="${i}" aria-label="Șterge ${ex.name}" style="padding:0;height:28px;width:28px">×</button>
+    </div>
+  `).join('');
+}
+
+let mapObj = null, mapTileLayer = null, mapMarkerGroup = null, mapLineLayer = null;
+
+function isDarkMode() {
+  const cur = document.documentElement.dataset.theme;
+  return cur ? cur === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+}
+
+function updateMapTiles() {
+  if (!mapObj || typeof L === 'undefined') return;
+  if (mapTileLayer) mapObj.removeLayer(mapTileLayer);
+  // Esri World Street Map — zero API key, works locally on file:// and https://
+  mapTileLayer = L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+    {
+      attribution: 'Tiles &copy; Esri &mdash; OpenStreetMap contributors',
+      maxZoom: 18
+    }
+  ).addTo(mapObj);
+}
+
+function ensureMap(list) {
+  const el = $('housing-map');
+  if (!el || typeof L === 'undefined') {
+    if (el && !el.dataset.fallback) {
+      el.dataset.fallback = '1';
+      el.innerHTML = '<div style="display:grid;place-items:center;height:100%;font-size:13px;color:var(--ink-3);padding:20px;text-align:center">Harta necesită conexiune la internet (Leaflet / OpenStreetMap). Distanțele în km și minute sunt afișate pe fiecare card.</div>';
+    }
+    return;
+  }
+  if (!mapObj) {
+    mapObj = L.map(el, { scrollWheelZoom: false }).setView([53.224, 6.551], 13);
+    updateMapTiles();
+    mapMarkerGroup = L.layerGroup().addTo(mapObj);
+    mapLineLayer = L.layerGroup().addTo(mapObj);
+  }
+  mapMarkerGroup.clearLayers();
+  mapLineLayer.clearLayers();
+
+  // Central RED pin at RUG CSE / Bernoulliborg
+  const cseIcon = L.divIcon({
+    className: '',
+    html: '<div class="cse-pin">CSE · RUG</div>',
+    iconSize: [86, 28],
+    iconAnchor: [43, 14]
+  });
+  L.marker(CSE_COORD, { icon: cseIcon, zIndexOffset: 1000 })
+    .bindPopup('<div class="map-popup"><h4>Faculty of Science &amp; Engineering (CSE)</h4><p>Bernoulliborg · Nijenborgh 9, 9747 AG Groningen</p></div>')
+    .addTo(mapMarkerGroup);
+
+  list.forEach(h => {
+    const sel = state.housingId === h.id;
+    const d = distInfo(h);
+    const pinIcon = L.divIcon({
+      className: '',
+      html: `<div class="price-pin${sel ? ' is-selected' : ''}">${eur(h.rent)}</div>`,
+      iconSize: [54, 24],
+      iconAnchor: [27, 12]
+    });
+    const m = L.marker([h.lat, h.lng], { icon: pinIcon, zIndexOffset: sel ? 800 : 100 })
+      .bindPopup(`
+        <div class="map-popup">
+          <h4>${h.name}</h4>
+          <p>${eur(h.rent)}/lună · <strong>${d.bikeKm.toFixed(1)} km</strong> (~${d.bikeMin} min bicicletă de CSE)</p>
+          <div class="map-popup-actions">
+            <button type="button" class="btn btn-primary btn-sm" data-select-house="${h.id}">Selectează</button>
+            <a href="${h.url}" target="_blank" rel="noopener" class="btn btn-sm">Link ↗</a>
+          </div>
+        </div>
+      `)
+      .addTo(mapMarkerGroup);
+
+    if (sel) {
+      L.polyline([[h.lat, h.lng], CSE_COORD], {
+        color: isDarkMode() ? '#60a5fa' : '#2563eb',
+        weight: 2,
+        dashArray: '6 6',
+        opacity: 0.85
+      }).addTo(mapLineLayer);
+    }
+  });
+}
+
+function housingCardHTML(h) {
+  const sel = state.housingId === h.id;
+  const d = distInfo(h);
+  const isReal = h.priceType === 'real';
+  return `
+    <article class="booking-card${sel ? ' is-selected' : ''}" data-focus-house="${h.id}">
+      <div class="bc-media">
+        ${h.img
+          ? `<img src="${h.img}" alt="${h.name}" loading="lazy" onerror="this.remove()">`
+          : `<div class="house-media-fallback"><strong>${h.area.split('(')[0].trim()}</strong><span>${d.bikeKm.toFixed(1)} km · ~${d.bikeMin} min</span></div>`
+        }
+      </div>
+      <div class="bc-body">
+        <h3 class="house-title">${h.name}</h3>
+        <span class="house-provider">${h.provider}</span>
+        <span class="dist-chip">${d.bikeKm.toFixed(1)} km · ~${d.bikeMin} min bicicletă de CSE</span>
+        <div class="house-tags">
+          ${isReal
+            ? '<span class="price-badge real">Preț real · site</span>'
+            : '<span class="price-badge est">Estimare</span>'}
+          ${h.trusted ? '<span class="tag ok">Verificată</span>' : ''}
+          ${h.incl ? '<span class="tag">All-in</span>' : '<span class="tag">Excl. util.</span>'}
+          ${h.furn ? '<span class="tag">Mobilată</span>' : '<span class="tag">Nemobilată</span>'}
+          ${h.toeslag ? '<span class="tag info">Huurtoeslag</span>' : ''}
+        </div>
+        <p class="house-desc">${h.desc}</p>
+        <div class="price-source">${h.priceSource}</div>
+      </div>
+      <div class="bc-price">
+        <div>
+          <b>${eur(h.rent)}</b>
+          <small>/ lună · dep. ${h.dep}×</small>
+        </div>
+        <div class="bc-actions">
+          <button type="button" class="btn ${sel ? 'btn-primary' : ''} btn-sm" data-select-house="${h.id}">
+            ${sel ? 'Selectată' : 'Selectează'}
+          </button>
+          <a href="${h.url}" target="_blank" rel="noopener" class="btn btn-sm" onclick="event.stopPropagation()">
+            ${h.linkLabel} ↗
+          </a>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function renderHousings() {
+  const realTotal = HOUSINGS.filter(h => h.priceType === 'real').length;
+  const estTotal = HOUSINGS.filter(h => h.priceType === 'estimate').length;
+  if ($('nm-cazari')) $('nm-cazari').textContent = String(HOUSINGS.length);
+  if ($('info-house-count')) $('info-house-count').textContent = String(HOUSINGS.length);
+  if ($('hf-all')) $('hf-all').textContent = `Toate (${HOUSINGS.length})`;
+  if ($('hf-real')) $('hf-real').textContent = `Preț real (${realTotal})`;
+  if ($('hf-est')) $('hf-est').textContent = `Estimări (${estTotal})`;
+
+  let list = HOUSINGS.slice();
+  if (state.hFilter === 'real') list = list.filter(h => h.priceType === 'real');
+  else if (state.hFilter === 'estimate') list = list.filter(h => h.priceType === 'estimate');
+  else if (state.hFilter === 'trusted') list = list.filter(h => h.trusted);
+  else if (state.hFilter === 'direct') list = list.filter(h => h.direct);
+  else if (state.hFilter === 'budget') list = list.filter(h => h.rent < 760);
+  else if (state.hFilter === 'toeslag') list = list.filter(h => h.toeslag);
+
+  const q = (state.hQuery || '').trim().toLowerCase();
+  if (q) {
+    list = list.filter(h =>
+      (h.name + ' ' + h.area + ' ' + h.provider + ' ' + h.desc + ' ' + h.priceSource).toLowerCase().includes(q)
+    );
+  }
+
+  const sorter = (a, b) => state.hSort === 'dist'
+    ? distInfo(a).bikeKm - distInfo(b).bikeKm
+    : (state.hSort === 'asc' ? a.rent - b.rent : b.rent - a.rent);
+
+  const realList = list.filter(h => h.priceType === 'real').sort(sorter);
+  const estList = list.filter(h => h.priceType === 'estimate').sort(sorter);
+
+  let html = '';
+  if (realList.length) {
+    html += `
+      <div class="section-split-head is-real">
+        <h3>Preț real verificat pe site <span class="price-badge real">Preț real · site</span></h3>
+        <span class="ssh-meta">${realList.length} ${realList.length === 1 ? 'opțiune' : 'opțiuni'}</span>
+      </div>
+      ${realList.map(housingCardHTML).join('')}
+    `;
+  }
+  if (estList.length) {
+    html += `
+      <div class="section-split-head is-est"${realList.length ? ' style="margin-top:16px"' : ''}>
+        <h3>Estimări orientative <span class="price-badge est">Estimare</span></h3>
+        <span class="ssh-meta">${estList.length} ${estList.length === 1 ? 'opțiune' : 'opțiuni'}</span>
+      </div>
+      ${estList.map(housingCardHTML).join('')}
+    `;
+  }
+
+  $('housing-grid').innerHTML = html || '<div class="card" style="text-align:center;color:var(--ink-3)">Nicio cazare nu corespunde căutării.</div>';
+
+  document.querySelectorAll('[data-hfilter]').forEach(b => {
+    b.classList.toggle('active', b.dataset.hfilter === state.hFilter);
+  });
+
+  ensureMap([...realList, ...estList]);
+}
+
+function syncInputsFromState() {
+  $('rent').value = state.rent;
+  $('incl').checked = state.incl;
+  $('furn').checked = state.furn;
+  $('tuiMode').value = state.tuiMode;
+  $('dep').value = state.dep;
+  $('fun').value = state.fun;
+  $('taxMun').checked = state.taxMun;
+  $('job').checked = state.job;
+  $('age').value = state.age;
+  $('insTier').value = state.insTier;
+  $('hours').value = state.hours;
+  $('share').value = String(state.share);
+  $('housing-sort').value = state.hSort;
+  $('shop-0').classList.toggle('active', state.shop === 0);
+  $('shop-1').classList.toggle('active', state.shop === 1);
+  $('cfg-util').value = state.cfg.util;
+  $('cfg-mun').value = state.cfg.mun;
+  $('cfg-hyg').value = state.cfg.hyg;
+  $('cfg-study').value = state.cfg.study;
+  $('cfg-bike-m').value = state.cfg.bikeM;
+  $('cfg-pantry').value = state.cfg.pantry;
+  $('cfg-bike-start').value = state.cfg.bikeStart;
+  $('cfg-dep-custom').value = state.cfg.depCustom;
+  $('cfg-fun-custom').value = state.fun;
+  $('cfg-tui-custom').value = state.tuiMode;
+  document.querySelectorAll('.ik-cb').forEach(cb => cb.checked = !!state.ikea[+cb.dataset.idx]);
+  renderPlans('tel', T, 24);
+  renderPlans('net', N, 12);
+  renderExtras();
+}
+
+function renderFood() {
+  const sh = state.shop;
+  const grocSum = k => F.reduce((acc, x, i) => acc + x[1 + k] * state.qf[i], 0);
+  const eatOut = O.reduce((acc, x, i) => acc + x[1] * state.qo[i], 0);
+  const gw = grocSum(sh);
+  const w = gw + eatOut;
+  const m = w * 52 / 12 + (+state.cfg.pantry || 0);
+  const diffM = (grocSum(1) - grocSum(0)) * 52 / 12;
+
+  $('basket').innerHTML = F.map((x, i) => `
+    <div class="qty-row${state.qf[i] ? ' on' : ''}">
+      <div class="qty-info"><span>${x[0]}</span><small>${e2(x[1 + sh])} / buc</small></div>
+      <div class="stepper">
+        <button type="button" data-g="f" data-i="${i}" data-d="-1" aria-label="Scade ${x[0]}">−</button>
+        <b>${state.qf[i]}</b>
+        <button type="button" data-g="f" data-i="${i}" data-d="1" aria-label="Adaugă ${x[0]}">+</button>
+      </div>
+    </div>
+  `).join('');
+
+  $('out').innerHTML = O.map((x, i) => `
+    <div class="qty-row${state.qo[i] ? ' on' : ''}">
+      <div class="qty-info"><span>${x[0]}</span><small>${e2(x[1])} / masă</small></div>
+      <div class="stepper">
+        <button type="button" data-g="o" data-i="${i}" data-d="-1" aria-label="Scade ${x[0]}">−</button>
+        <b>${state.qo[i]}</b>
+        <button type="button" data-g="o" data-i="${i}" data-d="1" aria-label="Adaugă ${x[0]}">+</button>
+      </div>
+    </div>
+  `).join('');
+
+  $('food-groc-w').textContent = e2(gw);
+  $('food-shop-meta').textContent = sh === 0 ? 'Prețuri Lidl' : 'Prețuri Albert Heijn';
+  $('fw').textContent = e2(w);
+  $('fm').textContent = eur(m);
+
+  const absD = Math.abs(diffM);
+  if (absD < 1) {
+    $('cmp-text').textContent = 'Diferența Lidl vs. Albert Heijn pentru acest coș este neglijabilă.';
+    $('cmp-month').textContent = '≈ 0 € / lună';
+  } else {
+    const moreExp = diffM > 0 ? 'Albert Heijn' : 'Lidl';
+    const cheaper = diffM > 0 ? 'Lidl' : 'Albert Heijn';
+    $('cmp-text').textContent = `Același coș este mai scump la ${moreExp} decât la ${cheaper}.`;
+    $('cmp-month').textContent = `+${eur(absD)} / lună`;
+  }
+  return m;
+}
+
+let lastSummary = null;
+
+function computeScenario(overrides, fm, telM, netRaw, ikBase) {
+  const c = state.cfg;
+  const rent = overrides.rent;
+  const util = overrides.incl ? 0 : +c.util;
+  const net = overrides.incl ? 0 : netRaw / state.share;
+  const tuiYear = +state.tuiMode;
+  const mun = state.taxMun ? +c.mun : 0;
+  const ins = state.job ? Math.max(0, +state.insTier - 140) : 0;
+  const extraExp = state.extras.filter(x => x.kind !== 'income').reduce((a, x) => a + +x.amt, 0);
+  const monthly = rent + util + net + telM + fm + +overrides.fun + +c.hyg + +c.study + +c.bikeM + mun + ins + extraExp;
+  const ik = overrides.furn ? 0 : ikBase;
+  const depVal = +c.depCustom > 0 ? +c.depCustom : rent * +overrides.dep;
+  const start = depVal + rent + ik + +c.bikeStart + tuiYear;
+  return { monthly, start };
+}
+
+function calc() {
+  const c = state.cfg;
+  const fm = renderFood();
+  const r = +state.rent;
+  const incl = state.incl;
+  const telObj = activeTelObj();
+  const netObj = activeNetObj();
+  const telM = avgPlan(telObj, 24);
+  const netRaw = avgPlan(netObj, 12);
+  const netM = incl ? 0 : netRaw / state.share;
+  const utilM = incl ? 0 : +c.util;
+  const funM = +state.fun;
+  const tuiYear = +state.tuiMode;
+  const munM = state.taxMun ? +c.mun : 0;
+  const insM = state.job ? Math.max(0, +state.insTier - 140) : 0;
+  const extraExp = state.extras.filter(x => x.kind !== 'income').reduce((a, x) => a + +x.amt, 0);
+  const extraInc = state.extras.filter(x => x.kind === 'income').reduce((a, x) => a + +x.amt, 0);
+
+  const activeH = HOUSINGS.find(h => h.id === state.housingId);
+  const rentKind = activeH && activeH.priceType === 'real' ? 'real' : 'est';
+
+  const fixedItems = [
+    ["Chirie", r, true, rentKind],
+    ["Utilități", utilM, false, 'est'],
+    ["Internet (" + netObj.name + ")", netM, false, state.customNet ? 'est' : 'real'],
+    ["Telefon (" + telObj.name + ")", telM, false, state.customTel ? 'est' : 'real'],
+    ["Taxe municipale (Groningen 2026)", munM, false, 'real'],
+    ["Asigurare după zorgtoeslag", insM, false, 'est']
+  ].filter(x => x[1] > 0.01);
+
+  const varItems = [
+    ["Mâncare și gătit", fm, false, 'est'],
+    ["Ieșiri și hobby-uri", funM, false, 'est'],
+    ["Igienă și haine", +c.hyg, false, 'est'],
+    ["Materiale de studiu", +c.study, false, 'est'],
+    ["Întreținere bicicletă", +c.bikeM, false, 'est'],
+    ...state.extras.filter(x => x.kind !== 'income').map(x => [x.name, +x.amt, false, 'est'])
+  ].filter(x => x[1] > 0.01);
+
+  if ($('wrap-cfg-util')) $('wrap-cfg-util').hidden = incl;
+  if ($('cfg-incl-note')) $('cfg-incl-note').hidden = !incl;
+  if ($('wrap-cfg-mun')) $('wrap-cfg-mun').hidden = !state.taxMun;
+
+  const totalFixed = fixedItems.reduce((a, x) => a + x[1], 0);
+  const totalVar = varItems.reduce((a, x) => a + x[1], 0);
+  const monthly = totalFixed + totalVar;
+
+  let ikChecked = 0, ikCount = 0, ikRealSum = 0, ikEstSum = 0;
+  state.ikea.forEach((on, i) => {
+    if (on) {
+      const p = IKEA_ALL[i][1];
+      ikChecked += p;
+      ikCount++;
+      if (IKEA_ALL[i][5] === 'real') ikRealSum += p;
+      else ikEstSum += p;
+    }
+  });
+  const ikEff = state.furn ? 0 : ikChecked;
+  const ikKind = ikEff > 0 && ikEstSum === 0 ? 'real' : 'est';
+  $('ik').textContent = eur(ikChecked);
+  $('ik-count').textContent = `${ikCount} / ${IKEA_ALL.length} bifate`;
+  if ($('ik-real-sum')) $('ik-real-sum').textContent = `Preț real IKEA: ${eur(ikRealSum)}`;
+  if ($('ik-est-sum')) $('ik-est-sum').textContent = `Estimare: ${eur(ikEstSum)}`;
+  $('ik-prog').style.transform = `scaleX(${IKEA_ALL.length ? ikCount / IKEA_ALL.length : 0})`;
+  $('furn-notice').hidden = !state.furn;
+
+  const depVal = +c.depCustom > 0 ? +c.depCustom : r * +state.dep;
+  const startItems = [
+    ["Taxă de studiu (plată unică anuală)", tuiYear, true, 'real'],
+    ["Depozit (recuperabil)", depVal, false, +c.depCustom > 0 ? 'real' : (activeH && activeH.id.startsWith('sugar-') ? 'est' : rentKind)],
+    ["Prima chirie", r, false, rentKind],
+    ["Mobilă IKEA", ikEff, false, ikKind],
+    ["Bicicletă second-hand", +c.bikeStart, false, 'est']
+  ].filter(x => x[1] > 0);
+  const startTotal = startItems.reduce((a, x) => a + x[1], 0);
+  const yearTotal = monthly * 12 + tuiYear + ikEff + depVal + +c.bikeStart;
+
+  $('work-box').hidden = !state.job;
+  const jobNet = state.job ? Math.round(+state.age * +state.hours * 0.88) : 0;
+  const netEst = jobNet + extraInc;
+  const balance = netEst - monthly;
+  $('hours-val').textContent = `${state.hours} h`;
+  const duoOk = +state.hours >= 32;
+  $('duo-pill').className = 'status-pill' + (duoOk ? ' ok' : '');
+  $('duo-pill').textContent = duoOk ? 'Prag DUO atins (32+ h)' : `Mai lipsesc ${32 - state.hours} h pt. DUO`;
+  $('income-est').textContent = `≈ +${eur(netEst)} net/lună*`;
+
+  if (activeH) {
+    $('active-house-bar').innerHTML = `
+      <div>Cazare selectată: <strong>${activeH.name}</strong> · ${activeH.area} ${activeH.priceType === 'real' ? '<span class="price-badge real">Preț real · site</span>' : '<span class="price-badge est">Estimare</span>'}</div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <span class="ah-meta">${eur(r)} / lună · ${state.incl ? 'all-in' : 'excl. util.'}</span>
+        <a href="${activeH.url}" target="_blank" rel="noopener" style="font-size:12px">${activeH.linkLabel} ↗</a>
+      </div>
+    `;
+  } else {
+    $('active-house-bar').innerHTML = `
+      <div>Cazare: <strong>Chirie personalizată</strong> (${eur(r)} / lună) <span class="price-badge est">Estimare</span></div>
+      <a href="#cazari" style="font-size:12px">Alege din cele ${HOUSINGS.length} cazări →</a>
+    `;
+  }
+
+  $('kpi-monthly').textContent = eur(monthly);
+  $('kpi-monthly-meta').textContent = `${eur(totalFixed)} fixe · ${eur(totalVar)} variabile`;
+  $('kpi-start').textContent = eur(startTotal);
+  $('kpi-year').textContent = eur(yearTotal);
+  $('s').textContent = eur(startTotal);
+  $('y').textContent = eur(yearTotal);
+  $('s-dep').textContent = eur(depVal);
+
+  if (state.job || extraInc > 0) {
+    $('kpi-4-label').textContent = 'Sold lunar estimat';
+    $('kpi-4-val').textContent = (balance >= 0 ? '+' : '−') + eur(Math.abs(balance));
+    $('kpi-4-val').className = 'stat-val ' + (balance >= 0 ? 'pos' : 'neg');
+    $('kpi-4-meta').textContent = `Venit ${eur(netEst)} − cheltuieli ${eur(monthly)}`;
+    $('side-bal-row').hidden = false;
+    $('side-bal-row').className = 'side-row ' + (balance >= 0 ? 'is-pos' : 'is-neg');
+    $('side-bal-label').textContent = balance >= 0 ? 'Surplus lunar' : 'Diferență';
+    $('side-bal').textContent = (balance >= 0 ? '+' : '−') + eur(Math.abs(balance));
+  } else {
+    $('kpi-4-label').textContent = 'Taxă studiu (1×/an)';
+    $('kpi-4-val').textContent = eur(tuiYear);
+    $('kpi-4-val').className = 'stat-val';
+    $('kpi-4-meta').textContent = 'Plată unică (nu intră în costul lunar)';
+    $('side-bal-row').hidden = true;
+  }
+
+  $('side-monthly').textContent = eur(monthly);
+  $('mob-monthly').textContent = eur(monthly);
+  $('side-start').textContent = eur(startTotal);
+  $('side-year').textContent = eur(yearTotal);
+  $('nm-buget').textContent = eur(monthly);
+  $('nm-mancare').textContent = eur(fm);
+  $('nm-telefon').textContent = e2(telM);
+  $('nm-internet').textContent = incl ? 'incl.' : e2(netM);
+  $('nm-camera').textContent = state.furn ? '0 €' : eur(ikChecked);
+  $('nm-sosire').textContent = eur(startTotal);
+  $('tel-cur-meta').textContent = `selectat: ${telObj.name} · ${e2(telM)} / lună`;
+  $('net-cur-meta').textContent = incl ? 'inclus în chirie' : `${netObj.name} · ${e2(netM)} / pers.`;
+  renderExtras();
+
+  // Collapsing euro-by-euro audit ledger on 1st page
+  const auditRoot = $('audit-root');
+  if (auditRoot) {
+    auditRoot.open = !!state.auditOpen;
+    if ($('audit-summary-badge')) $('audit-summary-badge').textContent = `${e2(monthly)} / lună · ${eur(startTotal)} sosire`;
+    const gOpen = k => state.auditGroups && state.auditGroups[k] ? ' open' : '';
+    const lineHTML = (label, formula, amt) =>
+      `<div class="audit-line"><span>${label}${formula ? `<small>${formula}</small>` : ''}</span><b>${e2(amt)}</b></div>`;
+
+    const housingLines = [
+      lineHTML('Chirie de bază', activeH ? activeH.name : 'personalizat', r),
+      !incl ? lineHTML('Utilități separate', 'gaz/curent/apă', utilM) : lineHTML('Utilități', 'incluse în chirie', 0),
+      !incl ? lineHTML(`Internet (${netObj.name})`, state.share > 1 ? `${e2(netRaw)} ÷ ${state.share} colegi` : 'individual', netM) : lineHTML('Internet', 'inclus în chirie', 0),
+      state.taxMun ? lineHTML('Taxe municipale (Groningen 2026)', 'afvalstoffenheffing', munM) : ''
+    ].filter(Boolean).join('');
+    const housingSum = r + utilM + netM + munM;
+
+    const grocLines = F.map((x, i) => {
+      const q = state.qf[i];
+      if (!q) return '';
+      const unit = x[1 + state.shop];
+      return lineHTML(x[0], `${q}/săpt × ${e2(unit)} × 52÷12`, q * unit * 52 / 12);
+    }).filter(Boolean);
+    const outLines = O.map((x, i) => {
+      const q = state.qo[i];
+      if (!q) return '';
+      return lineHTML(x[0], `${q}/săpt × ${e2(x[1])} × 52÷12`, q * x[1] * 52 / 12);
+    }).filter(Boolean);
+    if (+c.pantry > 0) grocLines.push(lineHTML('Ulei & condimente', 'lunar fix', +c.pantry));
+    const foodLinesAll = [...grocLines, ...outLines].join('') || lineHTML('Coș gol', '', 0);
+
+    const telFormula = telObj.promoMo ? `(${e2(telObj.promo)}×${telObj.promoMo} + ${e2(telObj.reg)}×${24 - Math.min(telObj.promoMo, 24)}) ÷ 24` : 'preț fix';
+    const otherLines = [
+      funM > 0 ? lineHTML('Ieșiri și hobby-uri', 'lunar', funM) : '',
+      +c.hyg > 0 ? lineHTML('Igienă și haine', 'lunar', +c.hyg) : '',
+      +c.study > 0 ? lineHTML('Materiale studiu', 'lunar', +c.study) : '',
+      +c.bikeM > 0 ? lineHTML('Întreținere bicicletă', 'lunar', +c.bikeM) : '',
+      ...state.extras.filter(x => x.kind !== 'income').map(x => lineHTML(x.name, 'extra adăugat de tine', +x.amt))
+    ].filter(Boolean).join('');
+    const otherSum = funM + +c.hyg + +c.study + +c.bikeM + extraExp;
+
+    const ikeaAuditLines = state.furn
+      ? [lineHTML('Mobilă IKEA', 'camera e deja mobilată', 0)]
+      : IKEA_ALL.map((it, i) => state.ikea[i] ? lineHTML(it[0], it[5] === 'real' ? 'preț real' : 'estimare', it[1]) : '').filter(Boolean);
+    const startLines = [
+      tuiYear > 0 ? lineHTML('Taxă de studiu (plată unică anuală)', '1-time payment · RUG', tuiYear) : '',
+      lineHTML('Depozit (recuperabil)', +c.depCustom > 0 ? 'sumă fixă setată' : `${state.dep}× chirie`, depVal),
+      lineHTML('Prima chirie', 'luna 1', r),
+      ...ikeaAuditLines,
+      +c.bikeStart > 0 ? lineHTML('Bicicletă second-hand', 'o singură dată', +c.bikeStart) : ''
+    ].filter(Boolean).join('');
+
+    $('euro-audit').innerHTML = `
+      <details class="audit-group" data-ag="housing"${gOpen('housing')}>
+        <summary><span><span class="audit-chev">▸</span> Locuință, utilități &amp; internet</span><b style="font-family:var(--font-mono)">${e2(housingSum)} / lună</b></summary>
+        <div class="audit-lines">${housingLines}</div>
+      </details>
+      <details class="audit-group" data-ag="food"${gOpen('food')}>
+        <summary><span><span class="audit-chev">▸</span> Mâncare (${state.shop === 0 ? 'Lidl' : 'Albert Heijn'}) — fiecare produs</span><b style="font-family:var(--font-mono)">${e2(fm)} / lună</b></summary>
+        <div class="audit-lines">${foodLinesAll}</div>
+      </details>
+      <details class="audit-group" data-ag="fixed"${gOpen('fixed')}>
+        <summary><span><span class="audit-chev">▸</span> Telefon &amp; asigurare</span><b style="font-family:var(--font-mono)">${e2(telM + insM)} / lună</b></summary>
+        <div class="audit-lines">
+          ${lineHTML(`Telefon (${telObj.name})`, telFormula, telM)}
+          ${insM > 0 ? lineHTML('Asigurare olandeză netă', `${eur(+state.insTier)} − 140 € zorgtoeslag`, insM) : lineHTML('Asigurare olandeză', 'nu lucrezi part-time (CEASS)', 0)}
+        </div>
+      </details>
+      <details class="audit-group" data-ag="other"${gOpen('other')}>
+        <summary><span><span class="audit-chev">▸</span> Ieșiri, igienă, studiu, bicicletă &amp; extra</span><b style="font-family:var(--font-mono)">${e2(otherSum)} / lună</b></summary>
+        <div class="audit-lines">${otherLines || lineHTML('Nimic', '', 0)}</div>
+      </details>
+      <details class="audit-group" data-ag="start"${gOpen('start')}>
+        <summary><span><span class="audit-chev">▸</span> La sosire (o singură dată) — incl. fiecare obiect IKEA</span><b style="font-family:var(--font-mono)">${e2(startTotal)}</b></summary>
+        <div class="audit-lines">${startLines}</div>
+      </details>
+      <div class="audit-total-bar">
+        <span>Total lunar verificat (Σ exact pe toate categoriile)</span>
+        <b>${e2(monthly)} / lună</b>
+      </div>
+    `;
+  }
+  $('net-notice').innerHTML = incl
+    ? '<strong>Internetul este inclus în chirie.</strong> Debifează în tab-ul Buget dacă vrei să adaugi acest abonament la total.'
+    : `<strong>Internet separat activ:</strong> +<strong>${e2(netM)} / lună</strong> (${e2(netRaw)} împărțit la ${state.share}).`;
+
+  $('rv').textContent = eur(r);
+  $('rent-hint').innerHTML = r < 450
+    ? '<strong>Sub piață:</strong> oferte rare (de obicei Lefier/ROOM.nl cu vechime). Atenție la țepe.'
+    : r <= 650
+    ? '<strong>Interval uzual:</strong> cameră privată obișnuită (mediana 2026: ~575 €).'
+    : r <= 900
+    ? '<strong>Peste medie:</strong> cameră mare, studio Sugar Homes/Xior sau SSH short-stay.'
+    : '<strong>Nivel premium:</strong> studio independent sau The Social Hub / The FIZZ.';
+
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    const p = PRESETS[btn.dataset.preset];
+    btn.classList.toggle('active', r === p.rent && state.incl === p.incl && state.furn === p.furn);
+  });
+
+  const billsM = utilM + netM + telM + munM + insM;
+  const otherM = Math.max(0, monthly - r - fm - funM - billsM);
+  const chartData = { rent: r, food: fm, fun: funM, bills: billsM, other: otherM };
+  const maxVal = Math.max(300, ...Object.values(chartData)) * 1.08;
+  $('cg-max').textContent = eur(maxVal);
+  $('cg-mid').textContent = eur(maxVal / 2);
+
+  CHART_KEYS.forEach(c => {
+    const v = chartData[c.key];
+    const pct = monthly > 0 ? Math.round((v / monthly) * 100) : 0;
+    $(`bv-${c.key}`).textContent = eur(v);
+    $(`bf-${c.key}`).style.transform = `scaleY(${v > 0 ? Math.max(0.02, v / maxVal) : 0})`;
+    $(`bp-${c.key}`).textContent = `${pct}%`;
+  });
+
+  $('share-strip').innerHTML = CHART_KEYS.filter(c => chartData[c.key] > 0).map(c =>
+    `<div class="share-seg" style="width:${(chartData[c.key]/monthly)*100}%;background:${c.color}"></div>`
+  ).join('');
+
+  $('share-legend').innerHTML = CHART_KEYS.filter(c => chartData[c.key] > 0).map(c =>
+    `<span class="legend-item"><span class="dot" style="background:${c.color}"></span>${c.label} ${Math.round((chartData[c.key]/monthly)*100)}%</span>`
+  ).join('');
+
+  $('bd-total-label').textContent = `total ${eur(monthly)} / lună`;
+  const maxRow = Math.max(1, ...fixedItems.map(x => x[1]), ...varItems.map(x => x[1]));
+  const kindBadge = k => k === 'real'
+    ? '<span class="price-badge real">Preț real</span>'
+    : '<span class="price-badge est">Estimare</span>';
+  const bdLegend = '<div class="bd-legend">Legendă: <span class="price-badge real">Preț real</span> tarif publicat/verificat · <span class="price-badge est">Estimare</span> valoare orientativă</div>';
+  const groupHTML = (title, sum, items) => `
+    <div class="bd-group">
+      <div class="bd-group-title"><span>${title}</span><span style="font-family:var(--font-mono)">${eur(sum)}</span></div>
+      ${items.map(([n, v, isPrimary, kind]) => `
+        <div class="bd-row${isPrimary ? ' is-primary' : ''}">
+          <span class="bd-name"><span>${n}</span>${kindBadge(kind)}</span>
+          <div class="bd-bar-wrap"><div class="bd-bar" style="transform:scaleX(${Math.max(0.04, v / maxRow)})"></div></div>
+          <span class="bd-val">${eur(v)}</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  $('breakdown').innerHTML = bdLegend + groupHTML('Costuri fixe', totalFixed, fixedItems) + groupHTML('Costuri variabile', totalVar, varItems);
+
+  const maxStart = Math.max(1, ...startItems.map(x => x[1]));
+  $('start').innerHTML = bdLegend + startItems.map(([n, v, isPrimary, kind]) => `
+    <div class="bd-row${isPrimary ? ' is-primary' : ''}">
+      <span class="bd-name"><span>${n}</span>${kindBadge(kind)}</span>
+      <div class="bd-bar-wrap"><div class="bd-bar" style="transform:scaleX(${Math.max(0.04, v / maxStart)})"></div></div>
+      <span class="bd-val">${eur(v)}</span>
+    </div>
+  `).join('');
+
+  $('scenario-rows').innerHTML = Object.values(PRESETS).map(p => {
+    const res = computeScenario(p, fm, telM, netRaw, ikChecked);
+    const cur = r === p.rent && state.incl === p.incl && state.furn === p.furn;
+    return `<tr class="${cur ? 'is-current' : ''}"><td>${p.label}</td><td class="num">${eur(p.rent)}</td><td class="num">${eur(res.monthly)}</td><td class="num">${eur(res.start)}</td></tr>`;
+  }).join('');
+
+  renderHousings();
+  lastSummary = { monthly, totalFixed, totalVar, r, fm, tuiYear, funM, startTotal, yearTotal, depVal, ikEff, netEst, balance, activeName: activeH ? activeH.name : 'Personalizat' };
+  saveState();
+}
+
+function showTab() {
+  const hash = location.hash.slice(1);
+  const active = $('t-' + hash) ? hash : 'buget';
+  document.querySelectorAll('.view').forEach(s => s.hidden = s.id !== 't-' + active);
+  document.querySelectorAll('[data-nav]').forEach(a => {
+    if (a.dataset.nav === active) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+  window.scrollTo(0, 0);
+  if (active === 'cazari' && mapObj) {
+    setTimeout(() => mapObj.invalidateSize(), 60);
+  }
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function copySummary() {
+  if (!lastSummary) return;
+  const s = lastSummary;
+  const text = [
+    `Buget student Groningen (2027–28)`,
+    `Cazare: ${s.activeName}`,
+    `Total lunar: ${eur(s.monthly)} (${eur(s.totalFixed)} fixe · ${eur(s.totalVar)} variabile)`,
+    `  - Chirie: ${eur(s.r)} (${state.incl ? 'utilități incluse' : 'utilități separate'})`,
+    `  - Mâncare: ${eur(s.fm)} (${state.shop === 0 ? 'Lidl' : 'Albert Heijn'})`,
+    `  - Ieșiri: ${eur(s.funM)}`,
+    s.tuiYear > 0 ? `Taxă studiu (plată unică anuală): ${eur(s.tuiYear)}` : `Taxă studiu: exclusă`,
+    state.job ? `Venit part-time estimat: ~${eur(s.netEst)} / lună (${state.hours} h)` : null,
+    `La sosire: ${eur(s.startTotal)} (depozit ${eur(s.depVal)} + mobilă ${eur(s.ikEff)})`,
+    `Primul an total: ${eur(s.yearTotal)}`
+  ].filter(Boolean).join('\n');
+  navigator.clipboard?.writeText(text)
+    .then(() => showToast('Rezumatul a fost copiat'))
+    .catch(() => showToast('Nu s-a putut copia automat'));
+}
+
+document.addEventListener('toggle', e => {
+  const d = e.target;
+  if (d.id === 'audit-root') {
+    state.auditOpen = d.open;
+    saveState();
+  } else if (d.dataset && d.dataset.ag) {
+    if (!state.auditGroups) state.auditGroups = {};
+    state.auditGroups[d.dataset.ag] = d.open;
+    saveState();
+  }
+}, true);
+
+window.addEventListener('hashchange', showTab);
+
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'rent') { state.rent = +t.value; state.housingId = null; }
+  else if (t.id === 'hours') state.hours = +t.value;
+  else if (t.id === 'housing-search') { state.hQuery = t.value; renderHousings(); return; }
+  else if (t.id === 'cfg-util') state.cfg.util = Math.max(0, +t.value || 0);
+  else if (t.id === 'cfg-mun') state.cfg.mun = Math.max(0, +t.value || 0);
+  else if (t.id === 'cfg-hyg') state.cfg.hyg = Math.max(0, +t.value || 0);
+  else if (t.id === 'cfg-study') state.cfg.study = Math.max(0, +t.value || 0);
+  else if (t.id === 'cfg-bike-m') state.cfg.bikeM = Math.max(0, +t.value || 0);
+  else if (t.id === 'cfg-pantry') state.cfg.pantry = Math.max(0, +t.value || 0);
+  else if (t.id === 'cfg-bike-start') state.cfg.bikeStart = Math.max(0, +t.value || 0);
+  else if (t.id === 'cfg-dep-custom') state.cfg.depCustom = Math.max(0, +t.value || 0);
+  else if (t.id === 'cfg-fun-custom') state.fun = String(Math.max(0, +t.value || 0));
+  else if (t.id === 'cfg-tui-custom') state.tuiMode = String(Math.max(0, +t.value || 0));
+  else return;
+  calc();
+});
+
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'incl') state.incl = t.checked;
+  else if (t.id === 'furn') state.furn = t.checked;
+  else if (t.id === 'tuiMode') state.tuiMode = t.value;
+  else if (t.id === 'dep') state.dep = t.value;
+  else if (t.id === 'fun') state.fun = t.value;
+  else if (t.id === 'taxMun') state.taxMun = t.checked;
+  else if (t.id === 'job') state.job = t.checked;
+  else if (t.id === 'age') state.age = t.value;
+  else if (t.id === 'insTier') state.insTier = t.value;
+  else if (t.id === 'share') state.share = +t.value;
+  else if (t.id === 'housing-sort') state.hSort = t.value;
+  else if (t.classList.contains('ik-cb')) state.ikea[+t.dataset.idx] = t.checked;
+  else if (t.name === 'tel') {
+    state.tel = +t.value;
+    document.querySelectorAll('[data-plan-wrap="tel"]').forEach((el, i) => el.classList.toggle('active', i === state.tel));
+  } else if (t.name === 'net') {
+    state.net = +t.value;
+    document.querySelectorAll('[data-plan-wrap="net"]').forEach((el, i) => el.classList.toggle('active', i === state.net));
+  } else return;
+  calc();
+});
+
+document.addEventListener('click', e => {
+  const planPick = e.target.closest('[data-pick-plan]');
+  if (planPick && !e.target.closest('a')) {
+    const id = planPick.dataset.pickPlan;
+    const idx = +planPick.dataset.planIdx;
+    state[id] = idx;
+    if (id === 'tel') state.customTel = null;
+    if (id === 'net') state.customNet = null;
+    renderPlans(id, id === 'tel' ? T : N, id === 'tel' ? 24 : 12);
+    calc();
+    showToast('Plan selectat');
+    return;
+  }
+
+  const card = e.target.closest('[data-focus-house]');
+  if (card && !e.target.closest('button') && !e.target.closest('a')) {
+    const h = HOUSINGS.find(x => x.id === card.dataset.focusHouse);
+    if (h && mapObj) {
+      mapObj.flyTo([h.lat, h.lng], 14, { duration: 0.45 });
+    }
+    return;
+  }
+  const btn = e.target.closest('button');
+  if (!btn) return;
+
+  if (btn.dataset.selectHouse) {
+    const h = HOUSINGS.find(x => x.id === btn.dataset.selectHouse);
+    if (!h) return;
+    state.housingId = h.id;
+    state.rent = h.rent;
+    state.incl = h.incl;
+    state.furn = h.furn;
+    state.dep = h.dep;
+    state.taxMun = h.taxMun;
+    syncInputsFromState();
+    calc();
+    showToast(`Selectat: ${h.name}`);
+    return;
+  }
+
+  if (btn.dataset.hfilter) {
+    state.hFilter = btn.dataset.hfilter;
+    renderHousings();
+    saveState();
+    return;
+  }
+
+  if (btn.dataset.preset) {
+    const p = PRESETS[btn.dataset.preset];
+    state.rent = p.rent;
+    state.incl = p.incl;
+    state.furn = p.furn;
+    state.dep = p.dep;
+    state.fun = p.fun;
+    state.housingId = p.housingId;
+    syncInputsFromState();
+    calc();
+    showToast(`Scenariu aplicat: ${p.label}`);
+    return;
+  }
+
+  if (btn.dataset.shop !== undefined) {
+    state.shop = +btn.dataset.shop;
+    $('shop-0').classList.toggle('active', state.shop === 0);
+    $('shop-1').classList.toggle('active', state.shop === 1);
+    calc();
+    return;
+  }
+
+  if (btn.dataset.k) {
+    state.qf = F.map(x => Math.round(x[3] * +btn.dataset.k));
+    calc();
+    return;
+  }
+
+  if (btn.dataset.g) {
+    const arr = btn.dataset.g === 'f' ? state.qf : state.qo;
+    const idx = +btn.dataset.i;
+    arr[idx] = Math.max(0, arr[idx] + +btn.dataset.d);
+    calc();
+    const refocus = document.querySelector(`[data-g="${btn.dataset.g}"][data-i="${idx}"][data-d="${btn.dataset.d}"]`);
+    if (refocus) refocus.focus({ preventScroll: true });
+    return;
+  }
+
+  if (btn.dataset.tfilter) {
+    state.tFilter = btn.dataset.tfilter;
+    renderPlans('tel', T, 24);
+    saveState();
+    return;
+  }
+  if (btn.dataset.nfilter) {
+    state.nFilter = btn.dataset.nfilter;
+    renderPlans('net', N, 12);
+    saveState();
+    return;
+  }
+  if (btn.dataset.delExtra !== undefined) {
+    state.extras.splice(+btn.dataset.delExtra, 1);
+    calc();
+    return;
+  }
+  if (btn.id === 'btn-add-extra') {
+    const name = ($('extra-name').value || '').trim();
+    const amt = +$('extra-amt').value || 0;
+    const kind = $('extra-kind').value;
+    if (!name || amt <= 0) { showToast('Completează numele și suma'); return; }
+    state.extras.push({ name, amt, kind });
+    $('extra-name').value = '';
+    $('extra-amt').value = '';
+    calc();
+    showToast('Element adăugat');
+    return;
+  }
+  if (btn.id === 'btn-use-ctel') {
+    state.customTel = {
+      name: ($('ctel-name').value || 'Mobil personalizat').trim(),
+      promo: Math.max(0, +$('ctel-promo').value || 0),
+      promoMo: Math.max(0, +$('ctel-pm').value || 0),
+      reg: Math.max(0, +$('ctel-reg').value || 0),
+      term: 24
+    };
+    renderPlans('tel', T, 24);
+    calc();
+    showToast('Plan mobil personalizat activ');
+    return;
+  }
+  if (btn.id === 'btn-use-cnet') {
+    state.customNet = {
+      name: ($('cnet-name').value || 'Internet personalizat').trim(),
+      promo: Math.max(0, +$('cnet-promo').value || 0),
+      promoMo: Math.max(0, +$('cnet-pm').value || 0),
+      reg: Math.max(0, +$('cnet-reg').value || 0),
+      term: 12
+    };
+    renderPlans('net', N, 12);
+    calc();
+    showToast('Plan internet personalizat activ');
+    return;
+  }
+
+  if (btn.id === 'ik-all') { state.ikea = IKEA_ALL.map(() => true); syncInputsFromState(); calc(); }
+  else if (btn.id === 'ik-none') { state.ikea = IKEA_ALL.map(() => false); syncInputsFromState(); calc(); }
+  else if (btn.id === 'btn-copy' || btn.id === 'btn-copy-top') copySummary();
+  else if (btn.id === 'btn-theme' || btn.id === 'btn-theme-mob') cycleTheme();
+  else if (btn.id === 'btn-reset') { state = defaultState(); syncInputsFromState(); calc(); showToast('Valorile au fost resetate'); }
+});
+
+function cycleTheme() {
+  const cur = document.documentElement.dataset.theme;
+  const isSysDark = matchMedia('(prefers-color-scheme: dark)').matches;
+  const next = !cur ? (isSysDark ? 'light' : 'dark') : (cur === 'dark' ? 'light' : 'dark');
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('grn_theme_cal', next); } catch {}
+  updateThemeLabel();
+  updateMapTiles();
+  if (mapObj) renderHousings();
+}
+
+function updateThemeLabel() {
+  const cur = document.documentElement.dataset.theme;
+  const isDark = cur ? cur === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  const label = isDark ? 'Mod luminos' : 'Mod întunecat';
+  if ($('theme-label')) $('theme-label').textContent = label;
+  if ($('btn-theme-mob')) $('btn-theme-mob').textContent = isDark ? 'Light' : 'Dark';
+}
+
+initStaticDOM();
+updateThemeLabel();
+syncInputsFromState();
+showTab();
+calc();
+</script>
+</body>
+</html>
