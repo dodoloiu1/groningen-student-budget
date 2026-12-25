@@ -2071,7 +2071,12 @@ html, body { overflow-x: hidden; }
 }
 
 @media (max-width: 640px) {
-  .stats, .stats-3 { grid-template-columns: minmax(0, 1fr); }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stats-3 { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  #t-buget .stat { padding: 12px 14px; gap: 4px; }
+  #t-buget .stat-label { font-size: 11px; }
+  #t-buget .stat-val { font-size: 19px; }
+  #t-buget .stat-meta { font-size: 11px; line-height: 1.25; }
   .plan-cards-grid { grid-template-columns: minmax(0, 1fr); }
   .plan-card { min-height: 0; padding: 16px; }
   .bc-price { padding: 12px 14px; flex-wrap: wrap; gap: 10px; }
@@ -2084,15 +2089,18 @@ html, body { overflow-x: hidden; }
   .bd-row { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
   .bd-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
   #housing-map { height: 260px !important; min-height: 260px !important; }
-  .chart-plot { gap: 8px; height: 210px; }
+  .chart-plot { gap: 8px; height: 190px; }
   .bar-val { font-size: 11px; }
   .bar-labels { gap: 6px; }
   .bar-labels span { font-size: 11px; }
   .bar-labels small { display: none; }
+  .preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px; }
+  .preset-btn { padding: 8px 10px; }
+  .preset-btn span { font-size: 12px; }
 }
 
 @media (max-width: 520px) {
-  .preset-grid, .work-grid, .house-meta { grid-template-columns: minmax(0, 1fr); }
+  .work-grid, .house-meta { grid-template-columns: minmax(0, 1fr); }
   .form-inline-extra, .form-inline-plan { grid-template-columns: minmax(0, 1fr); }
   .rent-figure { font-size: 22px; }
 }
@@ -2411,11 +2419,13 @@ html, body { overflow-x: hidden; }
         </details>
       </div>
 
-      <div class="card" style="margin-bottom:16px">
-        <div class="card-head">
-          <h2 class="card-title">Personalizează cheltuielile</h2>
-          <span class="card-sub">afișează doar ce se aplică chiriei tale</span>
-        </div>
+      <div class="card audit-card">
+        <details class="audit-root cfg-fold" id="fold-cfg" open>
+          <summary>
+            <span><span class="audit-chev">▸</span> Personalizează cheltuielile</span>
+            <span class="card-sub">editează sumele</span>
+          </summary>
+          <div class="audit-body">
 
         <div style="font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:8px">Cheltuieli lunare</div>
         <div class="cfg-grid" style="margin-bottom:18px">
@@ -2477,13 +2487,17 @@ html, body { overflow-x: hidden; }
             <small style="font-size:11px;color:var(--ink-3)">Ex. Sugar Homes are depozit fix 800 €</small>
           </div>
         </div>
+          </div>
+        </details>
       </div>
 
-      <div class="card" style="margin-bottom:16px">
-        <div class="card-head">
-          <h2 class="card-title">Venituri &amp; cheltuieli proprii extra</h2>
-          <span class="card-sub" id="extra-net-meta">ex. DUO basisbeurs, gym, Spotify, părinți</span>
-        </div>
+      <div class="card audit-card">
+        <details class="audit-root cfg-fold" id="fold-extra" open>
+          <summary>
+            <span><span class="audit-chev">▸</span> Venituri &amp; cheltuieli proprii extra</span>
+            <span class="card-sub" id="extra-net-meta">opțional</span>
+          </summary>
+          <div class="audit-body">
         <div class="form-inline-extra">
           <div class="cfg-field">
             <label for="extra-name">Denumire</label>
@@ -2503,6 +2517,8 @@ html, body { overflow-x: hidden; }
           <button type="button" class="btn btn-primary" id="btn-add-extra" style="height:36px">Adaugă</button>
         </div>
         <div id="extra-list"></div>
+          </div>
+        </details>
       </div>
 
       <p class="footnote">Sumele cu badge <strong>Estimare</strong> sunt valori orientative pe care le poți edita direct mai sus.</p>
@@ -4477,6 +4493,11 @@ function updateThemeLabel() {
   const label = isDark ? 'Mod luminos' : 'Mod întunecat';
   if ($('theme-label')) $('theme-label').textContent = label;
   if ($('btn-theme-mob')) $('btn-theme-mob').textContent = isDark ? 'Light' : 'Dark';
+}
+
+// On narrow phone screens, start secondary configurator accordions collapsed
+if (matchMedia('(max-width: 900px)').matches) {
+  ['fold-cfg', 'fold-extra'].forEach(id => { const el = $(id); if (el) el.open = false; });
 }
 
 initStaticDOM();
