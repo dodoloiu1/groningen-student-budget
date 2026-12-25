@@ -1995,29 +1995,105 @@ tr:last-child td { border-bottom: none; }
 }
 .toast.show { opacity: 1; transform: translateY(0); }
 
+/* Responsive helpers */
+.stats-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.form-inline-extra { display: grid; grid-template-columns: minmax(0, 1.6fr) 120px 140px auto; gap: 12px; align-items: end; margin-bottom: 12px; }
+.form-inline-plan { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)) auto; gap: 12px; align-items: end; }
+html, body { overflow-x: hidden; }
+.card, .stat, .booking-card, .plan-card, .info-card { min-width: 0; }
+
 /* Responsive */
 @media (max-width: 1120px) {
-  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats, .stats-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .split-hero, .split-side { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 900px) {
   .app { grid-template-columns: minmax(0, 1fr); }
   .sidebar { display: none; }
-  .mobile-bar { display: block; }
-  .main { padding: 20px 16px 40px; }
-  .page-head { flex-direction: column; align-items: flex-start; gap: 12px; }
-  .page-head h1 { font-size: 24px; }
+  .mobile-bar {
+    display: block;
+    padding: max(10px, env(safe-area-inset-top, 0px)) 16px 0;
+  }
+  .mobile-nav {
+    -webkit-overflow-scrolling: touch;
+    gap: 6px;
+    padding-bottom: 10px;
+  }
+  .mobile-nav a { height: 34px; padding: 0 12px; flex-shrink: 0; }
+  .main { padding: 18px 14px max(40px, calc(24px + env(safe-area-inset-bottom, 0px))); }
+  .page-head { flex-direction: column; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+  .page-head h1 { font-size: 22px; line-height: 1.2; }
+  .page-head p { font-size: 13px; }
+  .head-actions { width: 100%; }
+  .head-actions .btn { flex: 1; height: 40px; }
+  .active-house { padding: 12px 14px; font-size: 13px; gap: 8px; }
+  .card { padding: 16px; }
+  .stat { padding: 16px; }
+  .stat-val { font-size: 22px; }
   .split-2, .basket-grid, .info-grid, .housing-grid { grid-template-columns: minmax(0, 1fr); }
-  .bd-row { grid-template-columns: minmax(0, 1fr) 56px 68px; gap: 8px; }
+  .bd-row { grid-template-columns: minmax(0, 1fr) 48px 64px; gap: 8px; }
+  .bd-name { font-size: 13px; }
+  .ctrl-row { flex-wrap: wrap; gap: 10px; }
+  .ctrl-row select { width: 100%; min-width: 0; }
+  .toolbar { flex-direction: column; align-items: stretch; gap: 10px; }
+  .toolbar .seg { width: 100%; }
+  .toolbar .seg button { flex: 1; height: 34px; }
+  .filter-bar { flex-direction: column; align-items: stretch; gap: 10px; }
+  .search-input { max-width: none; width: 100%; height: 40px; }
+  .filter-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+  }
+  .filter-pills::-webkit-scrollbar { display: none; }
+  .pill-btn { flex-shrink: 0; height: 36px; padding: 0 12px; }
+  #housing-sort { width: 100%; height: 40px; }
+  .form-inline-extra, .form-inline-plan { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .form-inline-extra > .cfg-field:first-child,
+  .form-inline-plan > .cfg-field:first-child,
+  .form-inline-extra > button,
+  .form-inline-plan > button { grid-column: 1 / -1; height: 40px; }
+  .stepper button { width: 34px; height: 34px; }
+  .audit-line { flex-wrap: wrap; gap: 2px 10px; }
+  .audit-line small { display: block; margin-left: 0; }
+  .audit-total-bar { flex-direction: column; align-items: flex-start; gap: 4px; }
+  input[type="text"], input[type="number"], input[type="search"], select { font-size: 16px; }
+  .toast {
+    left: 16px;
+    right: 16px;
+    bottom: max(16px, env(safe-area-inset-bottom, 0px));
+    text-align: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .stats, .stats-3 { grid-template-columns: minmax(0, 1fr); }
+  .plan-cards-grid { grid-template-columns: minmax(0, 1fr); }
+  .plan-card { min-height: 0; padding: 16px; }
+  .bc-price { padding: 12px 14px; flex-wrap: wrap; gap: 10px; }
+  .bc-actions { width: 100%; }
+  .bc-actions .btn { flex: 1; height: 38px; }
+  .cmp-banner { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .section-split-head { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .section-split-head h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; }
+  .bd-bar-wrap { display: none; }
+  .bd-row { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
+  .bd-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+  #housing-map { height: 260px !important; min-height: 260px !important; }
+  .chart-plot { gap: 8px; height: 210px; }
+  .bar-val { font-size: 11px; }
+  .bar-labels { gap: 6px; }
+  .bar-labels span { font-size: 11px; }
+  .bar-labels small { display: none; }
 }
 
 @media (max-width: 520px) {
-  .stats { grid-template-columns: minmax(0, 1fr); }
   .preset-grid, .work-grid, .house-meta { grid-template-columns: minmax(0, 1fr); }
-  .chart-plot { gap: 8px; height: 220px; }
-  .bar-labels { gap: 8px; }
-  .bar-labels small { display: none; }
+  .form-inline-extra, .form-inline-plan { grid-template-columns: minmax(0, 1fr); }
+  .rent-figure { font-size: 22px; }
 }
 </style>
 </head>
@@ -2407,7 +2483,7 @@ tr:last-child td { border-bottom: none; }
           <h2 class="card-title">Venituri &amp; cheltuieli proprii extra</h2>
           <span class="card-sub" id="extra-net-meta">ex. DUO basisbeurs, gym, Spotify, părinți</span>
         </div>
-        <div class="cfg-grid" style="grid-template-columns:minmax(0,1.6fr) 120px 140px auto;align-items:end;margin-bottom:12px">
+        <div class="form-inline-extra">
           <div class="cfg-field">
             <label for="extra-name">Denumire</label>
             <input type="text" id="extra-name" placeholder="ex. Gym / Spotify / DUO bursă" style="font-family:var(--font-sans)">
@@ -2538,7 +2614,7 @@ tr:last-child td { border-bottom: none; }
         <strong id="cmp-month">—</strong>
       </div>
 
-      <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      <div class="stats stats-3">
         <div class="stat">
           <span class="stat-label">Supermarket / săpt.</span>
           <output class="stat-val" id="food-groc-w">—</output>
@@ -2599,7 +2675,7 @@ tr:last-child td { border-bottom: none; }
           <h2 class="card-title">Configurează abonament mobil propriu</h2>
           <span class="card-sub">suprascrie selecția de mai sus</span>
         </div>
-        <div class="cfg-grid" style="grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr)) auto;align-items:end">
+        <div class="form-inline-plan">
           <div class="cfg-field">
             <label for="ctel-name">Nume ofertă</label>
             <input type="text" id="ctel-name" placeholder="ex. Oferta mea 25 GB" style="font-family:var(--font-sans)">
@@ -2657,7 +2733,7 @@ tr:last-child td { border-bottom: none; }
           <h2 class="card-title">Configurează abonament internet propriu</h2>
           <span class="card-sub">se împarte la numărul de colegi</span>
         </div>
-        <div class="cfg-grid" style="grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr)) auto;align-items:end">
+        <div class="form-inline-plan">
           <div class="cfg-field">
             <label for="cnet-name">Nume ofertă</label>
             <input type="text" id="cnet-name" placeholder="ex. Fibră 200 Mbit adresă" style="font-family:var(--font-sans)">
@@ -2702,9 +2778,9 @@ tr:last-child td { border-bottom: none; }
             <span class="stat-label">Total mobilare selectată</span>
             <output class="stat-val" id="ik" style="display:block;margin-top:4px">—</output>
           </div>
-          <div style="text-align:right">
+          <div style="text-align:left">
             <span class="card-sub" id="ik-count">—</span>
-            <div style="display:flex;gap:8px;margin-top:6px;justify-content:flex-end;flex-wrap:wrap">
+            <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">
               <span class="price-badge real" id="ik-real-sum">Preț real IKEA: —</span>
               <span class="price-badge est" id="ik-est-sum">Estimare: —</span>
             </div>
@@ -2723,7 +2799,7 @@ tr:last-child td { border-bottom: none; }
           <p>Necesarul de bani pentru prima lună, comparație pe scenarii și informații verificate.</p>
         </div>
       </div>
-      <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      <div class="stats stats-3">
         <div class="stat">
           <span class="stat-label">Bani la sosire</span>
           <output class="stat-val" id="s">—</output>
